@@ -266,9 +266,103 @@ function testAiStaysNearHqGapToReseal() {
   assert.equal(actSlam.action === 'build' && actSlam.r === 4 && actSlam.c === 5, false);
 }
 
+function testSiegeWallBuildAgainstTankFactory() {
+  // P1 HQ (2,2) upgraded to a sealed 10-wall Tank Factory (extCell at (3,2), walls on row 4)
+  // Previously AI thought (3,2)==0 meant open door and wandered aimlessly!
+  // Now AI MUST build siege walls outside and breach the Tank Factory!
+  const s = createInitialState();
+  s.nextUnitId = 10;
+  s.walls[3][2] = 0; // Tank Factory interior extension
+  s.walls[4][1] = 1;
+  s.walls[4][2] = 1;
+  s.walls[4][3] = 1;
+  assert.equal(getFacilities(s, 1).factories.length, 1);
+
+  s.units.push({ id: 1, owner: 2, type: 'soldier', r: 5, c: 2, hp: 5, maxHp: 5 });
+
+  let builtSiegeWall = false;
+  let breachedFactory = false;
+  for (let turn = 0; turn < 14; turn++) {
+    s.currentPlayer = 2;
+    s.phase = 'ACTION';
+    s.ap = 6;
+    for (let step = 0; step < 6 && s.phase === 'ACTION' && s.currentPlayer === 2; step++) {
+      const act = chooseNextAiAction(s, 2, { difficulty: 'tactical' });
+      if (!act) break;
+      if (act.action === 'build') builtSiegeWall = true;
+      assert.equal(applyAiAction(s, act).ok, true);
+    }
+    if (getFacilities(s, 1).factories.length === 0) {
+      breachedFactory = true;
+      break;
+    }
+  }
+  assert.equal(builtSiegeWall, true, 'AI must build siege walls outside enemy Tank Factory!');
+  assert.equal(breachedFactory, true, 'AI must breach sealed enemy Tank Factory instead of wandering!');
+}
+
+function testBreakoutFromTwoCellPocketAndNoTeammateBury() {
+  // 1. Soldier trapped inside a 2-cell sealed pocket (8,8)-(7,8) MUST break out instead of bouncing back and forth!
+  const s = createInitialState();
+  s.walls[7][8] = 0; // interior cell
+  s.walls[6][7] = 2;
+  s.walls[6][8] = 2;
+  s.walls[6][9] = 2;
+  s.units.push({ id: 5, owner: 2, type: 'soldier', r: 7, c: 8, hp: 5, maxHp: 5 });
+  s.currentPlayer = 2;
+  s.phase = 'ACTION';
+  s.ap = 3;
+  const breakout = chooseNextAiAction(s, 2, { difficulty: 'tactical' });
+  assert.ok(breakout);
+  assert.equal(breakout.action, 'destroy', `Trapped unit in 2-cell pocket should break out, got ${JSON.stringify(breakout)}`);
+  assert.equal(applyAiAction(s, breakout).ok, true);
+
+  // 2. Teammate outside must NEVER seal the last wall of a Tank Factory renovation while another teammate is still inside!
+  const s2 = createInitialState();
+  s2.stats.soldiersProduced[2] = 3;
+  s2.walls[7][8] = 0; // open door; teammate #5 is still inside at (8,8)!
+  s2.walls[6][7] = 2;
+  s2.walls[6][9] = 2; // only (6,8) left to seal the 2-cell pocket!
+  s2.units.push(
+    { id: 5, owner: 2, type: 'soldier', r: 8, c: 8, hp: 5, maxHp: 5 },
+    { id: 3, owner: 2, type: 'soldier', r: 5, c: 8, hp: 5, maxHp: 5 }
+  );
+  s2.currentPlayer = 2;
+  s2.phase = 'ACTION';
+  s2.ap = 6;
+  const act = chooseNextAiAction(s2, 2, { difficulty: 'tactical' });
+  assert.ok(act);
+  assert.equal(
+    act.action === 'build' && act.r === 6 && act.c === 8,
+    false,
+    'Outside teammate must NOT seal (6,8) and bury teammate #5 inside!'
+  );
+}
+
+function testSoldierAvoidsEnemyTankKillZone() {
+  // P2 soldier at (6,7) with 2 AP, P1 tank at (6,4) -> moving to (6,5) or (6,6) enters unobstructed 2-cell kill zone!
+  const s = createInitialState();
+  s.units.push(
+    { id: 1, owner: 1, type: 'tank', r: 6, c: 4, hp: 10, maxHp: 10 },
+    { id: 2, owner: 2, type: 'soldier', r: 6, c: 7, hp: 5, maxHp: 5 }
+  );
+  s.currentPlayer = 2;
+  s.phase = 'ACTION';
+  s.ap = 2;
+  const mv = chooseNextAiAction(s, 2, { difficulty: 'tactical' });
+  assert.ok(mv);
+  assert.equal(mv.type, 'move');
+  // Must NOT step onto (6,5) or (6,6) directly in front of the tank cannon!
+  const inTankLine = mv.r === 6 && (mv.c === 5 || mv.c === 6);
+  assert.equal(inTankLine, false, `Soldier suicided into tank LOS at (${mv.r},${mv.c})`);
+}
+
 testBarracksDoorLoop();
 testTacticalHqRenovationAndGuardianTank();
 testSiegeWallBuildAndBreachSealedHq();
+testSiegeWallBuildAgainstTankFactory();
+testBreakoutFromTwoCellPocketAndNoTeammateBury();
+testSoldierAvoidsEnemyTankKillZone();
 testEasyAiComboKillAndNeutralWalling();
 testAiStaysNearHqGapToReseal();
 testAiVsAiSmokeSimulation();

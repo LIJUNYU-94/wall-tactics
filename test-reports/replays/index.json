@@ -17,12 +17,12 @@
   {
     "file": "match_04_easy.replay.json",
     "title": "#4 简单AI(expand) · 我方后手(P2红)",
-    "subtitle": "AI胜 · 27 回合 · eliminated"
+    "subtitle": "AI胜 · 15 回合 · eliminated"
   },
   {
     "file": "match_05_easy.replay.json",
     "title": "#5 简单AI(rush) · 我方后手(P2红)",
-    "subtitle": "AI胜 · 11 回合 · eliminated"
+    "subtitle": "AI胜 · 12 回合 · eliminated"
   },
   {
     "file": "match_06_tactical.replay.json",
@@ -32,12 +32,12 @@
   {
     "file": "match_07_tactical.replay.json",
     "title": "#7 战术AI · 我方先手(P1蓝)",
-    "subtitle": "我方胜 · 43 回合 · hq"
+    "subtitle": "平局/超时 · 121 回合 · timeout"
   },
   {
     "file": "match_08_tactical.replay.json",
     "title": "#8 战术AI · 我方先手(P1蓝)",
-    "subtitle": "平局/超时 · 121 回合 · timeout"
+    "subtitle": "AI胜 · 47 回合 · hq"
   },
   {
     "file": "match_09_tactical.replay.json",

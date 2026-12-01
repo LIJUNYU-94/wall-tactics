@@ -93,15 +93,23 @@ function getTankFactoryBlueprint(state, base, aiPlayer) {
     }
     if (!valid) continue;
 
-    // Prefer extending through an ALREADY-OPEN door (saves breaking a wall!), fewer missing walls, and safer side
-    const alreadyOpenBonus = state.walls[nr][nc] === 0 ? 40 : 0;
+    // Prefer continuing an ALREADY-STARTED outer extension (never flip-flop!), then fewer missing walls, then open door tie-breaker
+    const baseRingKeys = new Set(RING8_DIRS.map(([r0, c0]) => `${base.r + r0},${base.c + c0}`));
+    let newOuterBuilt = 0;
+    for (const cell of wallCells) {
+      if (!baseRingKeys.has(`${cell.r},${cell.c}`) && state.walls[cell.r][cell.c] === aiPlayer) {
+        newOuterBuilt++;
+      }
+    }
+    const alreadyOpenBonus = state.walls[nr][nc] === 0 ? 15 : 0;
     const safety = enemyHq ? manhattan(nr, nc, enemyHq.r, enemyHq.c) : 0;
-    const score = alreadyOpenBonus - missingWalls * 10 + safety;
+    const score = newOuterBuilt * 45 + alreadyOpenBonus - missingWalls * 10 + safety;
     if (!best || score > best.score) {
       best = {
         extCell: { r: nr, c: nc },
         wallCells,
         missingWalls,
+        newOuterBuilt,
         score,
       };
     }
@@ -110,19 +118,135 @@ function getTankFactoryBlueprint(state, base, aiPlayer) {
 }
 
 /**
- * Check if a unit is trapped inside an enclosed barracks (no legal moves at all).
+ * Flood-fill open cells (wall === 0) starting from (startR, startC), optionally pretending
+ * (extraWallR, extraWallC) is also a wall. Stops early once `limit` cells are found.
  */
-function isUnitTrappedInsideBase(state, unit) {
-  const base = getBaseAt(state, unit.r, unit.c);
-  if (!base) return false;
-  for (const [dr, dc] of ORTHO_DIRS) {
-    const nr = unit.r + dr;
-    const nc = unit.c + dc;
-    if (inBounds(nr, nc) && state.walls[nr][nc] === 0 && !getUnitAt(state, nr, nc)) {
-      return false;
+function floodOpenPocket(state, startR, startC, limit = 6, extraWallR = -1, extraWallC = -1) {
+  if (!inBounds(startR, startC)) return { cells: [], keys: new Set(), capped: false };
+  if (state.walls[startR][startC] !== 0) return { cells: [], keys: new Set(), capped: false };
+  if (startR === extraWallR && startC === extraWallC) return { cells: [], keys: new Set(), capped: false };
+
+  const startKey = `${startR},${startC}`;
+  const keys = new Set([startKey]);
+  const cells = [{ r: startR, c: startC }];
+  const queue = [{ r: startR, c: startC }];
+
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    for (const [dr, dc] of ORTHO_DIRS) {
+      const nr = cur.r + dr;
+      const nc = cur.c + dc;
+      if (!inBounds(nr, nc)) continue;
+      if (nr === extraWallR && nc === extraWallC) continue;
+      if (state.walls[nr][nc] !== 0) continue;
+      const k = `${nr},${nc}`;
+      if (keys.has(k)) continue;
+      keys.add(k);
+      cells.push({ r: nr, c: nc });
+      if (cells.length >= limit) {
+        return { cells, keys, capped: true };
+      }
+      queue.push({ r: nr, c: nc });
     }
   }
-  return true;
+  return { cells, keys, capped: false };
+}
+
+/**
+ * Check if a unit is trapped inside ANY small enclosed wall pocket (1-cell barracks,
+ * 2-cell tank factory interior, or any <=4-cell sealed room) that does not contain enemy HQ.
+ * Returns { trapped: boolean, pocketCells: Array, borderWalls: Array }.
+ */
+function getUnitEnclosureInfo(state, unit, oppHq) {
+  const pocket = floodOpenPocket(state, unit.r, unit.c, 6);
+  if (pocket.capped || pocket.cells.length === 0) {
+    return { trapped: false, pocketCells: [], borderWalls: [] };
+  }
+  // If enemy HQ is inside this pocket, we're attacking it, not trapped!
+  if (oppHq && pocket.keys.has(`${oppHq.r},${oppHq.c}`)) {
+    return { trapped: false, pocketCells: pocket.cells, borderWalls: [] };
+  }
+
+  const wallMap = new Map();
+  for (const cell of pocket.cells) {
+    for (const [dr, dc] of ORTHO_DIRS) {
+      const wr = cell.r + dr;
+      const wc = cell.c + dc;
+      if (!inBounds(wr, wc) || state.walls[wr][wc] === 0) continue;
+      const key = `${wr},${wc}`;
+      if (!wallMap.has(key)) {
+        // Check if the cell on the other side of this wall is open and outside the pocket
+        const outR = wr + dr;
+        const outC = wc + dc;
+        const leadsOutside = inBounds(outR, outC) && state.walls[outR][outC] === 0 && !pocket.keys.has(`${outR},${outC}`);
+        wallMap.set(key, { r: wr, c: wc, owner: state.walls[wr][wc], leadsOutside });
+      }
+    }
+  }
+
+  return {
+    trapped: true,
+    pocketCells: pocket.cells,
+    borderWalls: Array.from(wallMap.values()),
+  };
+}
+
+/**
+ * Check if building a wall at (buildR, buildC) would trap ANY non-guardian friendly unit
+ * (including a teammate inside a barracks or tank factory interior) in a small closed pocket.
+ */
+function wouldBuildTrapFriendlyUnit(state, buildR, buildC, aiPlayer, oppHq, difficulty, config) {
+  const myUnits = state.units.filter((u) => u.owner === aiPlayer);
+  for (const u of myUnits) {
+    if (difficulty === 'tactical' && isHqGuardianTank(state, u, aiPlayer, config)) continue;
+    if (u.r === buildR && u.c === buildC) return true;
+    const after = floodOpenPocket(state, u.r, u.c, 6, buildR, buildC);
+    if (!after.capped && !(oppHq && after.keys.has(`${oppHq.r},${oppHq.c}`))) {
+      // Would be trapped after this build! Only allow if it was ALREADY trapped in the exact same pocket
+      const before = floodOpenPocket(state, u.r, u.c, 6);
+      if (before.capped || before.cells.length > after.cells.length) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Evaluate enemy tank threat at cell (r, c) for a soldier of `aiPlayer`.
+ * Returns { direct: boolean, near: boolean } where `direct` means an enemy tank has
+ * unobstructed 2-cell orthogonal LOS right now (only 3 AP to one-shot a 5 HP soldier).
+ */
+function getEnemyTankThreatAt(state, r, c, aiPlayer) {
+  let direct = false;
+  let near = false;
+  for (const u of state.units) {
+    if (u.owner === aiPlayer || u.type !== 'tank') continue;
+    const dr = r - u.r;
+    const dc = c - u.c;
+    const dist = Math.abs(dr) + Math.abs(dc);
+    if (dist === 0) continue;
+    if (dist <= 2 && (dr === 0 || dc === 0)) {
+      // Check unobstructed LOS
+      const stepR = Math.sign(dr);
+      const stepC = Math.sign(dc);
+      let blocked = false;
+      for (let k = 1; k < dist; k++) {
+        if (state.walls[u.r + stepR * k][u.c + stepC * k] !== 0) {
+          blocked = true;
+          break;
+        }
+      }
+      if (!blocked) {
+        direct = true;
+        near = true;
+        break;
+      }
+    } else if (dist <= 3) {
+      near = true;
+    }
+  }
+  return { direct, near };
 }
 
 /**
@@ -145,10 +269,12 @@ function isHqGuardianTank(state, unit, aiPlayer, config = {}) {
 }
 
 /**
- * Compute a siege wall-building plan to breach a sealed enemy HQ.
- * Picks the best breach wall adjacent to enemy HQ + its outer standing cell S,
- * and returns either { kind: 'breach', wallCell } if S already has friendly > enemy,
- * or { kind: 'siege_build', buildCells, standCell, friendlyCount } with legal wall spots around S.
+ * Compute a siege wall-building plan to breach a sealed enemy HQ (works for BOTH
+ * 8-wall Barracks AND 10-wall Tank Factories, plus stepping-stone outer walling!).
+ * Returns:
+ * - null if enemy HQ is already reachable from outside (open pocket)
+ * - { kind: 'breach', wallCell, standCell } if standCell already has friendly > enemy
+ * - { kind: 'siege_build', wallCell, standCell, buildCells, friendlyCount } with legal build spots
  */
 function getHqSiegePlan(state, aiPlayer) {
   const opp = aiPlayer === 1 ? 2 : 1;
@@ -156,56 +282,102 @@ function getHqSiegePlan(state, aiPlayer) {
   const aiHq = getHq(state, aiPlayer);
   if (!oppHq) return null;
 
-  // If enemy HQ already has an open orthogonal wall, no siege walling needed!
-  const orthoWalls = ORTHO_DIRS.map(([dr, dc]) => ({ r: oppHq.r + dr, c: oppHq.c + dc }))
-    .filter((p) => inBounds(p.r, p.c));
-  if (orthoWalls.some((p) => state.walls[p.r][p.c] === 0)) {
+  // Use BFS from oppHq to check if enemy HQ is ACTUALLY sealed (handles 1-cell barracks & 2-cell tank factory!)
+  const hqPocket = floodOpenPocket(state, oppHq.r, oppHq.c, 6);
+  if (hqPocket.capped) {
+    // Enemy HQ is open to the outside world -> no siege walling needed!
     return null;
   }
 
+  // Collect all unique breach candidates: enemy wall W bordering hqPocket + open outside stand cell S
+  const seenPairs = new Set();
   let bestOption = null;
-  for (const [dr, dc] of ORTHO_DIRS) {
-    const wr = oppHq.r + dr;
-    const wc = oppHq.c + dc;
-    const sr = oppHq.r + dr * 2;
-    const sc = oppHq.c + dc * 2;
-    if (!inBounds(wr, wc) || !inBounds(sr, sc)) continue;
-    if (state.walls[wr][wc] !== opp) continue;
-    if (getBaseAt(state, sr, sc)) continue;
 
-    const { friendly, enemy } = countWallsAround(state, sr, sc, aiPlayer);
-    const distFromAi = aiHq ? manhattan(sr, sc, aiHq.r, aiHq.c) : 0;
+  for (const pCell of hqPocket.cells) {
+    for (const [dr, dc] of ORTHO_DIRS) {
+      const wr = pCell.r + dr;
+      const wc = pCell.c + dc;
+      if (!inBounds(wr, wc) || state.walls[wr][wc] !== opp) continue;
 
-    if (friendly > enemy) {
-      return { kind: 'breach', wallCell: { r: wr, c: wc }, standCell: { r: sr, c: sc } };
-    }
+      // Any open cell S orthogonally adjacent to W that is OUTSIDE hqPocket can breach W!
+      for (const [sdr, sdc] of ORTHO_DIRS) {
+        const sr = wr + sdr;
+        const sc = wc + sdc;
+        if (!inBounds(sr, sc)) continue;
+        if (hqPocket.keys.has(`${sr},${sc}`)) continue;
+        if (state.walls[sr][sc] !== 0) continue;
+        if (getBaseAt(state, sr, sc)) continue;
 
-    // Find empty cells around standCell (sr, sc) that are legally buildable RIGHT NOW (friendly >= enemy)
-    const buildCells = [];
-    for (const [rr, cc] of RING8_DIRS) {
-      const br = sr + rr;
-      const bc = sc + cc;
-      if (!inBounds(br, bc)) continue;
-      if (state.walls[br][bc] !== 0) continue;
-      if (getBaseAt(state, br, bc)) continue;
-      const around = countWallsAround(state, br, bc, aiPlayer);
-      if (around.friendly >= around.enemy) {
-        buildCells.push({ r: br, c: bc, distToOppHq: manhattan(br, bc, oppHq.r, oppHq.c) });
+        const pairKey = `${wr},${wc}|${sr},${sc}`;
+        if (seenPairs.has(pairKey)) continue;
+        seenPairs.add(pairKey);
+
+        const { friendly, enemy } = countWallsAround(state, sr, sc, aiPlayer);
+        const distFromAi = aiHq ? manhattan(sr, sc, aiHq.r, aiHq.c) : 0;
+
+        if (friendly > enemy) {
+          return { kind: 'breach', wallCell: { r: wr, c: wc }, standCell: { r: sr, c: sc } };
+        }
+
+        // 1. Direct ring-8 build cells around standCell (sr, sc) that are legally buildable RIGHT NOW
+        const directCells = [];
+        const blockedRingCells = [];
+        for (const [rr, cc] of RING8_DIRS) {
+          const br = sr + rr;
+          const bc = sc + cc;
+          if (!inBounds(br, bc)) continue;
+          if (hqPocket.keys.has(`${br},${bc}`)) continue;
+          if (state.walls[br][bc] !== 0) continue;
+          if (getBaseAt(state, br, bc)) continue;
+          const around = countWallsAround(state, br, bc, aiPlayer);
+          if (around.friendly >= around.enemy) {
+            directCells.push({ r: br, c: bc, distToOppHq: manhattan(br, bc, oppHq.r, oppHq.c) });
+          } else {
+            blockedRingCells.push({ r: br, c: bc });
+          }
+        }
+
+        let buildCells = directCells;
+        let isSteppingStone = false;
+
+        // 2. Stepping-stone fallback: if all ring-8 cells around S are suppressed by enemy walls,
+        // find legal outer build cells adjacent to those blocked ring cells to establish a friendly foothold!
+        if (buildCells.length === 0 && blockedRingCells.length > 0) {
+          const stepMap = new Map();
+          for (const blk of blockedRingCells) {
+            for (const [rr, cc] of RING8_DIRS) {
+              const br = blk.r + rr;
+              const bc = blk.c + cc;
+              const k = `${br},${bc}`;
+              if (stepMap.has(k)) continue;
+              if (!inBounds(br, bc) || hqPocket.keys.has(k)) continue;
+              if (state.walls[br][bc] !== 0 || getBaseAt(state, br, bc)) continue;
+              const around = countWallsAround(state, br, bc, aiPlayer);
+              if (around.friendly >= around.enemy) {
+                stepMap.set(k, { r: br, c: bc, distToOppHq: manhattan(br, bc, oppHq.r, oppHq.c) });
+              }
+            }
+          }
+          buildCells = Array.from(stepMap.values());
+          isSteppingStone = true;
+        }
+
+        if (buildCells.length === 0) continue;
+
+        // Prefer direct breach sides with more existing AI walls, fewer enemy walls, and closer to AI HQ
+        const directBonus = isSteppingStone ? 0 : 25;
+        const score = directBonus + friendly * 20 - enemy * 8 - distFromAi * 1.5;
+        if (!bestOption || score > bestOption.score) {
+          bestOption = {
+            kind: 'siege_build',
+            wallCell: { r: wr, c: wc },
+            standCell: { r: sr, c: sc },
+            buildCells,
+            friendlyCount: friendly,
+            score,
+          };
+        }
       }
-    }
-
-    if (buildCells.length === 0) continue;
-    // Prefer the side with more existing AI walls and closer to AI HQ
-    const score = friendly * 18 - enemy * 8 - distFromAi * 1.5;
-    if (!bestOption || score > bestOption.score) {
-      bestOption = {
-        kind: 'siege_build',
-        wallCell: { r: wr, c: wc },
-        standCell: { r: sr, c: sc },
-        buildCells,
-        friendlyCount: friendly,
-        score,
-      };
     }
   }
 
@@ -313,8 +485,22 @@ function shouldRenovateHqToTankFactory(state, aiPlayer, behavior) {
   const onHq = getUnitAt(state, aiHq.r, aiHq.c);
   if (onHq && onHq.owner === aiPlayer && onHq.type === 'tank') return false;
 
-  const { factories } = getFacilities(state, aiPlayer);
+  const { barracks, factories } = getFacilities(state, aiPlayer);
   if (factories.some((f) => f.baseId === aiHq.id)) return false;
+
+  // If opponent already has a tank or tank factory, do NOT tear down our ONLY production facility
+  // unless HQ renovation is already almost complete (<= 1 outer wall missing).
+  const opp = aiPlayer === 1 ? 2 : 1;
+  const oppHasTankThreat =
+    oppUnits.some((u) => u.type === 'tank') ||
+    getFacilities(state, opp).factories.length > 0;
+  const hasBackupFacility =
+    barracks.some((b) => b.baseId !== aiHq.id) ||
+    factories.some((f) => f.baseId !== aiHq.id);
+  if (oppHasTankThreat && !hasBackupFacility) {
+    const bp = getTankFactoryBlueprint(state, aiHq, aiPlayer);
+    if (!bp || bp.missingWalls > 1) return false;
+  }
 
   return true;
 }
@@ -454,6 +640,16 @@ export function chooseNextAiAction(state, aiPlayer, config = {}) {
           const enemyValue = enemy.type === 'tank' ? 115 : 85;
           let score = 140 + totalTurnDmg * 14 + (killThisTurn ? enemyValue : 0) - plan.moveCost * 10;
           if (manhattan(enemy.r, enemy.c, aiHq.r, aiHq.c) <= 4) score += 40;
+          // Don't suicide a lone soldier into a healthy enemy tank unless killing it or volleying!
+          if (unit.type === 'soldier' && enemy.type === 'tank' && !killThisTurn && enemy.hp - totalTurnDmg >= 4) {
+            const volleyers = getVolleyAttackers(state, 'soldier', enemy.r, enemy.c, aiPlayer);
+            if (volleyers.length < 2) score -= 110;
+          }
+          // Tank kiting bonus: prefer shooting enemy soldiers from range 2 rather than melee range 1
+          if (unit.type === 'tank' && enemy.type === 'soldier') {
+            const standDist = manhattan(plan.standR, plan.standC, enemy.r, enemy.c);
+            if (standDist === 2) score += 18;
+          }
           pushCandidate(score, {
             type: 'walk_and_act',
             unitId: unit.id,
@@ -546,29 +742,40 @@ export function chooseNextAiAction(state, aiPlayer, config = {}) {
     const isGuardian = difficulty === 'tactical' && isHqGuardianTank(state, unit, aiPlayer, config);
     if (isGuardian) continue; // Guardian Tank stays parked on HQ!
 
-    // 3a. Unit trapped inside an enclosed base -> open 1 wall facing enemy HQ!
-    if (isUnitTrappedInsideBase(state, unit)) {
+    // 3a. Unit trapped inside ANY closed pocket (1-cell barracks, 2-cell factory interior, etc.) -> break out!
+    const enclosure = getUnitEnclosureInfo(state, unit, oppHq);
+    if (enclosure.trapped) {
       let bestDoor = null;
       let bestDoorScore = -Infinity;
-      for (const [dr, dc] of ORTHO_DIRS) {
-        const wr = unit.r + dr;
-        const wc = unit.c + dc;
-        if (!inBounds(wr, wc) || state.walls[wr][wc] !== aiPlayer) continue;
-        const plan = planWalkAndAct(state, unit, 'destroy', wr, wc);
-        if (!plan) continue;
-        // Prefer door facing toward center / enemy HQ
-        const dEnemy = manhattan(wr, wc, oppHq.r, oppHq.c);
-        const score = 175 - dEnemy * 2;
-        if (score > bestDoorScore) {
-          bestDoorScore = score;
-          bestDoor = { r: wr, c: wc };
+      for (const w of enclosure.borderWalls) {
+        if (unit.type === 'soldier') {
+          const plan = planWalkAndAct(state, unit, 'destroy', w.r, w.c);
+          if (!plan) continue;
+          const dEnemy = manhattan(w.r, w.c, oppHq.r, oppHq.c);
+          const outsideBonus = w.leadsOutside ? 45 : 0;
+          const enemyWallBonus = w.owner === opp ? 12 : 0;
+          const score = 195 + outsideBonus + enemyWallBonus - dEnemy * 2 - plan.totalCost * 4;
+          if (score > bestDoorScore) {
+            bestDoorScore = score;
+            bestDoor = { action: 'destroy', r: w.r, c: w.c };
+          }
+        } else if (unit.type === 'tank') {
+          const plan = planWalkAndAct(state, unit, 'attack', w.r, w.c);
+          if (!plan) continue;
+          const dEnemy = manhattan(w.r, w.c, oppHq.r, oppHq.c);
+          const outsideBonus = w.leadsOutside ? 45 : 0;
+          const score = 195 + outsideBonus - dEnemy * 2 - plan.totalCost * 4;
+          if (score > bestDoorScore) {
+            bestDoorScore = score;
+            bestDoor = { action: 'attack', r: w.r, c: w.c };
+          }
         }
       }
       if (bestDoor) {
         pushCandidate(bestDoorScore, {
           type: 'walk_and_act',
           unitId: unit.id,
-          action: 'destroy',
+          action: bestDoor.action,
           r: bestDoor.r,
           c: bestDoor.c,
           isVolley: false,
@@ -626,6 +833,7 @@ export function chooseNextAiAction(state, aiPlayer, config = {}) {
     const missing = ring.filter((cell) => state.walls[cell.r][cell.c] !== aiPlayer);
     if (missing.length === 1 && state.walls[missing[0].r][missing[0].c] === 0) {
       const gap = missing[0];
+      if (wouldBuildTrapFriendlyUnit(state, gap.r, gap.c, aiPlayer, oppHq, difficulty, config)) continue;
       const isUrgentHq = urgentHqGap && base.id === aiHq.id;
       for (const unit of myUnits) {
         if (unit.type !== 'soldier') continue;
@@ -652,6 +860,8 @@ export function chooseNextAiAction(state, aiPlayer, config = {}) {
     const outerMissing = bp.wallCells.filter((c) => state.walls[c.r][c.c] === 0);
     if (outerMissing.length > 0) {
       for (const gap of outerMissing) {
+        // CRITICAL: never seal a teammate inside HQ or extCell!
+        if (wouldBuildTrapFriendlyUnit(state, gap.r, gap.c, aiPlayer, oppHq, difficulty, config)) continue;
         for (const unit of myUnits) {
           if (unit.type !== 'soldier') continue;
           const plan = planWalkAndAct(state, unit, 'build', gap.r, gap.c);
@@ -723,6 +933,7 @@ export function chooseNextAiAction(state, aiPlayer, config = {}) {
 
       for (const cell of ring) {
         if (state.walls[cell.r][cell.c] === 0 && !wouldTrapTeammate) {
+          if (wouldBuildTrapFriendlyUnit(state, cell.r, cell.c, aiPlayer, oppHq, difficulty, config)) continue;
           for (const unit of myUnits) {
             if (unit.type !== 'soldier') continue;
             const plan = planWalkAndAct(state, unit, 'build', cell.r, cell.c);
@@ -758,16 +969,19 @@ export function chooseNextAiAction(state, aiPlayer, config = {}) {
     }
   }
 
-  // Siege enemy HQ walls: whenever NOT outnumbered (and extra aggressive once we have >=2 facilities or >=3 units!)
-  const siegePlan = !isOutnumbered ? getHqSiegePlan(state, aiPlayer) : null;
-  const siegeUrgeBonus = (enoughFacilitiesToSiege || myUnits.length >= 3) ? 40 : 0;
+  // Siege enemy HQ walls: whenever NOT outnumbered, OR whenever any soldier is already outside enemy HQ!
+  const hasSoldierNearOppHq = myUnits.some(
+    (u) => u.type === 'soldier' && manhattan(u.r, u.c, oppHq.r, oppHq.c) <= 5
+  );
+  const siegePlan = (!isOutnumbered || hasSoldierNearOppHq) ? getHqSiegePlan(state, aiPlayer) : null;
+  const siegeUrgeBonus = (enoughFacilitiesToSiege || myUnits.length >= 3 || hasSoldierNearOppHq) ? 45 : 0;
   if (siegePlan) {
     if (siegePlan.kind === 'breach') {
       for (const unit of myUnits) {
         if (difficulty === 'tactical' && isHqGuardianTank(state, unit, aiPlayer, config)) continue;
         const plan = planWalkAndAct(state, unit, 'destroy', siegePlan.wallCell.r, siegePlan.wallCell.c);
         if (plan) {
-          pushCandidate(260 + siegeUrgeBonus - plan.totalCost * 4, {
+          pushCandidate(265 + siegeUrgeBonus - plan.totalCost * 4, {
             type: 'walk_and_act',
             unitId: unit.id,
             action: 'destroy',
@@ -779,16 +993,19 @@ export function chooseNextAiAction(state, aiPlayer, config = {}) {
       }
     } else if (siegePlan.kind === 'siege_build') {
       for (const bCell of siegePlan.buildCells) {
-        // Skip only if an enemy is right next to this specific siege wall spot
+        // Skip if an enemy is right next to this specific siege wall spot or if it would trap a friendly unit
         const enemyBlockingSpot = oppUnits.some((e) => manhattan(e.r, e.c, bCell.r, bCell.c) <= 1);
         if (enemyBlockingSpot) continue;
+        if (wouldBuildTrapFriendlyUnit(state, bCell.r, bCell.c, aiPlayer, oppHq, difficulty, config)) continue;
         for (const unit of myUnits) {
           if (unit.type !== 'soldier') continue;
           const enemyRightHere = oppUnits.some((e) => manhattan(e.r, e.c, unit.r, unit.c) <= 1);
           if (enemyRightHere) continue;
           const plan = planWalkAndAct(state, unit, 'build', bCell.r, bCell.c);
           if (plan) {
-            const siegeScore = 180 + siegeUrgeBonus + siegePlan.friendlyCount * 18 - plan.totalCost * 4;
+            const threat = getEnemyTankThreatAt(state, plan.standR, plan.standC, aiPlayer);
+            const threatPenalty = threat.direct ? 90 : 0;
+            const siegeScore = 185 + siegeUrgeBonus + siegePlan.friendlyCount * 18 - plan.totalCost * 4 - threatPenalty;
             pushCandidate(siegeScore, {
               type: 'walk_and_act',
               unitId: unit.id,
@@ -836,6 +1053,13 @@ export function chooseNextAiAction(state, aiPlayer, config = {}) {
 
     const moves = getMoveTargets(state, unit);
     if (moves.length === 0) continue;
+
+    // If trapped in a small closed pocket (waiting for 3 AP to break out) and another free unit can move,
+    // don't waste AP bouncing back and forth inside the pocket!
+    const unitEnc = getUnitEnclosureInfo(state, unit, oppHq);
+    if (unitEnc.trapped && otherMovableUnitsExist(unit.id)) {
+      continue;
+    }
 
     // Survival rule: if AI has NO enclosed barracks and this soldier is assigned to reseal HQ,
     // if ALREADY parked right next to the gap (dGap === 1) and other units can move, DON'T move this builder!
@@ -942,9 +1166,22 @@ export function chooseNextAiAction(state, aiPlayer, config = {}) {
         goalR = nextGap.r;
         goalC = nextGap.c;
       }
-    } else if (siegePlan && siegePlan.kind === 'siege_build' && unit.type === 'soldier' && !isOutnumbered) {
-      goalR = siegePlan.standCell.r;
-      goalC = siegePlan.standCell.c;
+    } else if (siegePlan && siegePlan.kind === 'siege_build' && unit.type === 'soldier') {
+      // Park right next to the closest legal siege build cell so next turn we build immediately!
+      let closestB = siegePlan.buildCells[0];
+      let minBD = manhattan(unit.r, unit.c, closestB.r, closestB.c);
+      for (const bc of siegePlan.buildCells) {
+        const d = manhattan(unit.r, unit.c, bc.r, bc.c);
+        if (d < minBD) {
+          minBD = d;
+          closestB = bc;
+        }
+      }
+      if (minBD === 1 && otherMovableUnitsExist(unit.id)) {
+        continue; // Already parked on the siege build spot; let other units spend remaining AP!
+      }
+      goalR = closestB.r;
+      goalC = closestB.c;
     } else if (expansionTarget && unit.type === 'soldier') {
       goalR = expansionTarget.r;
       goalC = expansionTarget.c;
@@ -973,9 +1210,28 @@ export function chooseNextAiAction(state, aiPlayer, config = {}) {
       const nextDist = manhattan(m.r, m.c, goalR, goalC);
       const gain = curDist - nextDist;
       let score = 40 + gain * 14 - nextDist * 1.5;
+
       // Avoid stepping onto own empty barracks cell when outside
       const mBase = getBaseAt(state, m.r, m.c);
       if (mBase && mBase.id === aiHq.id) score -= 25;
+
+      // Soldier survival: avoid walking into an enemy tank's 2-cell unobstructed one-shot kill zone!
+      if (unit.type === 'soldier') {
+        const threat = getEnemyTankThreatAt(state, m.r, m.c, aiPlayer);
+        if (threat.direct) score -= 85;
+        else if (threat.near) score -= 30;
+      }
+
+      // Assault Tank kiting: prefer landing at range 2 (orthogonal LOS) from enemy soldiers instead of melee range 1
+      if (unit.type === 'tank') {
+        for (const e of oppUnits) {
+          if (e.type !== 'soldier') continue;
+          const d = manhattan(m.r, m.c, e.r, e.c);
+          if (d === 2 && (m.r === e.r || m.c === e.c)) score += 16;
+          else if (d === 1) score -= 12;
+        }
+      }
+
       if (score > bestMoveScore) {
         bestMoveScore = score;
         bestMove = m;

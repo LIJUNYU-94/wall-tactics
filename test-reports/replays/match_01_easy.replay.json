@@ -1,6 +1,6 @@
 {
   "format": "wall-tactics-replay-v1",
-  "createdAt": "2026-12-01T09:09:17.466Z",
+  "createdAt": "2026-12-01T16:07:28.118Z",
   "meta": {
     "mode": "pve",
     "difficulty": "easy",
@@ -24,13 +24,6 @@
     },
     {
       "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "produce_soldier"
-    },
-    {
-      "type": "roll",
       "roll": 1
     },
     {
@@ -38,66 +31,10 @@
     },
     {
       "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 1,
-      "action": "destroy",
-      "r": 3,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 3,
-      "c": 2
-    },
-    {
-      "type": "roll",
       "roll": 1
     },
     {
       "type": "skip"
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 1,
-      "action": "build",
-      "r": 3,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 2
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "skip"
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "produce_soldier"
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 4
     },
     {
       "type": "roll",
@@ -105,41 +42,6 @@
     },
     {
       "type": "skip"
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 2,
-      "action": "destroy",
-      "r": 3,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "skip"
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 2,
-      "r": 4,
-      "c": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 5
     },
     {
       "type": "roll",
@@ -150,99 +52,57 @@
     },
     {
       "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 2,
-      "action": "build",
-      "r": 3,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 1,
-      "action": "build",
-      "r": 6,
-      "c": 4,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 3,
-      "action": "destroy",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 3,
-      "r": 6,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 3,
-      "r": 5,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 1,
-      "action": "build",
-      "r": 5,
-      "c": 6,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 5
-    },
-    {
-      "type": "roll",
       "roll": 2
     },
     {
-      "type": "move",
-      "unitId": 3,
-      "r": 6,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 3,
-      "r": 5,
-      "c": 8
+      "type": "skip"
     },
     {
       "type": "roll",
       "roll": 1
     },
     {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
+      "type": "skip"
     },
     {
       "type": "roll",
-      "roll": 5
+      "roll": 6
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 3
     },
     {
       "type": "walk_and_act",
-      "unitId": 3,
+      "unitId": 1,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
       "action": "build",
       "r": 7,
       "c": 8,
@@ -250,7 +110,7 @@
     },
     {
       "type": "move",
-      "unitId": 3,
+      "unitId": 1,
       "r": 5,
       "c": 8
     },
@@ -259,224 +119,146 @@
       "roll": 2
     },
     {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
+      "type": "skip"
     },
     {
       "type": "roll",
-      "roll": 3
+      "roll": 2
     },
     {
       "type": "move",
-      "unitId": 3,
-      "r": 4,
+      "unitId": 1,
+      "r": 5,
       "c": 6
     },
     {
       "type": "roll",
-      "roll": 6
+      "roll": 3
     },
     {
       "type": "walk_and_act",
-      "unitId": 1,
-      "action": "build",
-      "r": 6,
-      "c": 5,
-      "isVolley": false
-    },
-    {
-      "type": "move",
       "unitId": 2,
-      "r": 4,
-      "c": 5
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "attack",
-      "unitId": 3,
-      "r": 4,
-      "c": 5,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 3,
-      "r": 4,
-      "c": 5,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 3,
-      "r": 4,
-      "c": 5,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 3,
-      "r": 4,
-      "c": 5,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 3,
-      "r": 4,
-      "c": 5,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 1,
-      "action": "build",
-      "r": 6,
-      "c": 6,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "produce_soldier"
-    },
-    {
-      "type": "move",
-      "unitId": 3,
-      "r": 4,
-      "c": 5
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "produce_soldier"
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 3,
-      "r": 4,
-      "c": 4
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 5,
       "action": "destroy",
       "r": 3,
       "c": 2,
       "isVolley": false
     },
     {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
       "type": "move",
-      "unitId": 5,
+      "unitId": 1,
+      "r": 5,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 2,
       "r": 4,
       "c": 2
     },
     {
       "type": "move",
+      "unitId": 2,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
       "unitId": 1,
-      "r": 7,
+      "r": 4,
       "c": 5
     },
     {
       "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 3,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
       "roll": 3
     },
     {
       "type": "walk_and_act",
       "unitId": 3,
-      "action": "attack",
-      "r": 4,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 3,
-      "r": 4,
-      "c": 2,
+      "action": "build",
+      "r": 7,
+      "c": 8,
       "isVolley": false
     },
     {
       "type": "roll",
-      "roll": 6
+      "roll": 3
     },
     {
       "type": "walk_and_act",
-      "unitId": 5,
+      "unitId": 2,
       "action": "build",
       "r": 3,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 5,
-      "r": 4,
-      "c": 3,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 5,
-      "r": 4,
-      "c": 3,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 5,
-      "r": 4,
-      "c": 3,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "attack",
-      "unitId": 3,
-      "r": 4,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 3,
-      "r": 4,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 3,
-      "r": 4,
       "c": 2,
       "isVolley": false
     },
@@ -487,8 +269,33 @@
     {
       "type": "move",
       "unitId": 1,
-      "r": 7,
-      "c": 4
+      "r": 5,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "destroy",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 4,
+      "c": 5
     },
     {
       "type": "roll",
@@ -496,53 +303,62 @@
     },
     {
       "type": "walk_and_act",
-      "unitId": 3,
-      "action": "build",
-      "r": 5,
-      "c": 2,
+      "unitId": 2,
+      "action": "attack",
+      "r": 4,
+      "c": 5,
       "isVolley": false
     },
     {
       "type": "move",
-      "unitId": 3,
-      "r": 4,
-      "c": 1
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 3,
+      "unitId": 4,
       "r": 4,
       "c": 2
     },
     {
-      "type": "move",
-      "unitId": 3,
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
       "r": 4,
-      "c": 1
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 4,
+      "c": 4,
+      "isVolley": false
     },
     {
       "type": "roll",
-      "roll": 4
+      "roll": 2
     },
     {
-      "type": "walk_and_act",
+      "type": "attack",
+      "unitId": 2,
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 2,
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "attack",
       "unitId": 1,
-      "action": "build",
-      "r": 5,
+      "r": 4,
       "c": 4,
       "isVolley": false
     },
@@ -552,76 +368,25 @@
     },
     {
       "type": "walk_and_act",
-      "unitId": 3,
+      "unitId": 4,
       "action": "build",
-      "r": 5,
-      "c": 1,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 3,
-      "r": 4,
-      "c": 2
-    },
-    {
-      "type": "move",
-      "unitId": 3,
-      "r": 4,
-      "c": 1
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 1,
-      "action": "attack",
-      "r": 4,
-      "c": 1,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "attack",
-      "unitId": 3,
-      "r": 4,
+      "r": 3,
       "c": 2,
       "isVolley": false
     },
     {
-      "type": "roll",
-      "roll": 4
-    },
-    {
       "type": "attack",
-      "unitId": 1,
+      "unitId": 2,
       "r": 4,
-      "c": 1,
+      "c": 5,
       "isVolley": false
     },
     {
-      "type": "move",
-      "unitId": 1,
+      "type": "attack",
+      "unitId": 2,
       "r": 4,
-      "c": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 3,
-      "c": 0
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "skip"
+      "c": 5,
+      "isVolley": false
     },
     {
       "type": "roll",
@@ -632,43 +397,19 @@
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 2,
-      "c": 0
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 4,
-      "action": "destroy",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 4,
-      "r": 6,
+      "unitId": 3,
+      "r": 5,
       "c": 8
     },
     {
       "type": "roll",
-      "roll": 3
+      "roll": 1
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 0,
-      "c": 0
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 1,
-      "c": 0
+      "unitId": 2,
+      "r": 5,
+      "c": 4
     },
     {
       "type": "roll",
@@ -676,16 +417,200 @@
     },
     {
       "type": "walk_and_act",
+      "unitId": 3,
+      "action": "attack",
+      "r": 5,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 3,
+      "r": 5,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 4,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
       "unitId": 4,
+      "action": "attack",
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "attack",
+      "unitId": 3,
+      "r": 4,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 5,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 5,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
       "action": "build",
       "r": 7,
       "c": 8,
       "isVolley": false
     },
     {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "move",
+      "unitId": 5,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 6,
+      "action": "destroy",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 7,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 6,
+      "action": "build",
+      "r": 4,
+      "c": 3,
+      "isVolley": false
+    },
+    {
       "type": "move",
       "unitId": 4,
-      "r": 4,
+      "r": 5,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 5,
+      "r": 5,
       "c": 7
     },
     {
@@ -694,25 +619,35 @@
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 0,
-      "c": 0
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 1,
-      "c": 0
-    },
-    {
-      "type": "roll",
-      "roll": 2
+      "unitId": 4,
+      "r": 5,
+      "c": 5
     },
     {
       "type": "move",
       "unitId": 4,
-      "r": 4,
+      "r": 6,
       "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 7,
+      "action": "build",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "build",
+      "r": 5,
+      "c": 6,
+      "isVolley": false
     },
     {
       "type": "roll",
@@ -720,190 +655,33 @@
     },
     {
       "type": "walk_and_act",
-      "unitId": 1,
+      "unitId": 6,
       "action": "build",
-      "r": 0,
+      "r": 4,
       "c": 1,
       "isVolley": false
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 1,
-      "c": 0
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "produce_soldier"
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "walk_and_act",
       "unitId": 6,
-      "action": "destroy",
-      "r": 3,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 6,
-      "r": 3,
+      "r": 5,
       "c": 2
-    },
-    {
-      "type": "roll",
-      "roll": 1
     },
     {
       "type": "move",
       "unitId": 4,
-      "r": 3,
+      "r": 5,
       "c": 5
     },
     {
       "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 6,
-      "action": "build",
-      "r": 3,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 6,
-      "r": 4,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 4,
-      "action": "attack",
-      "r": 4,
-      "c": 3,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 4,
-      "r": 4,
-      "c": 3,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 4,
-      "r": 4,
-      "c": 3,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "attack",
-      "unitId": 6,
-      "r": 4,
-      "c": 4,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 6,
-      "r": 4,
-      "c": 4,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
       "roll": 1
     },
     {
-      "type": "attack",
-      "unitId": 4,
-      "r": 4,
-      "c": 3,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "attack",
-      "unitId": 6,
-      "r": 4,
-      "c": 4,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 6,
-      "r": 4,
-      "c": 4,
-      "isVolley": false
-    },
-    {
-      "type": "attack",
-      "unitId": 6,
-      "r": 4,
-      "c": 4,
-      "isVolley": false
-    },
-    {
       "type": "move",
-      "unitId": 1,
-      "r": 0,
-      "c": 0
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 7,
-      "action": "destroy",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 7,
-      "r": 6,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 1,
-      "c": 0
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 0,
-      "c": 0
+      "unitId": 5,
+      "r": 4,
+      "c": 7
     },
     {
       "type": "roll",
@@ -911,225 +689,9 @@
     },
     {
       "type": "move",
-      "unitId": 7,
-      "r": 5,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 6,
-      "action": "build",
-      "r": 4,
-      "c": 4,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 1,
-      "c": 0
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 0,
-      "c": 0
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 7,
+      "unitId": 4,
       "r": 6,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 7,
-      "r": 5,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 1,
-      "c": 0
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 0,
-      "c": 0
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 7,
-      "r": 6,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "produce_soldier"
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 1,
-      "c": 0
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 7,
-      "action": "build",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 7,
-      "r": 5,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 8,
-      "action": "destroy",
-      "r": 3,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 6,
-      "action": "build",
-      "r": 4,
-      "c": 2,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "produce_soldier"
-    },
-    {
-      "type": "move",
-      "unitId": 7,
-      "r": 4,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 6,
-      "action": "build",
-      "r": 4,
-      "c": 3,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 8,
-      "r": 3,
-      "c": 2
-    },
-    {
-      "type": "move",
-      "unitId": 6,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 9,
-      "action": "destroy",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 9,
-      "r": 6,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 6,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 6,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 9,
-      "action": "build",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 7,
-      "r": 3,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 6,
-      "r": 5,
-      "c": 3
+      "c": 5
     },
     {
       "type": "roll",
@@ -1137,141 +699,285 @@
     },
     {
       "type": "walk_and_act",
-      "unitId": 7,
+      "unitId": 5,
       "action": "build",
+      "r": 4,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 6,
+      "action": "build",
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 5,
       "r": 3,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "attack",
+      "r": 6,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 6,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "attack",
+      "unitId": 7,
+      "r": 6,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 7,
+      "r": 6,
       "c": 7,
       "isVolley": false
     },
     {
       "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 3,
-      "c": 0
-    },
-    {
-      "type": "roll",
       "roll": 5
     },
     {
-      "type": "walk_and_act",
-      "unitId": 7,
-      "action": "build",
-      "r": 3,
-      "c": 9,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 7,
-      "r": 1,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 4,
-      "c": 0
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 9,
-      "r": 5,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 1,
-      "action": "build",
-      "r": 4,
-      "c": 1,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 1,
+      "type": "attack",
+      "unitId": 4,
       "r": 6,
-      "c": 1
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 6,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 6,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 4,
+      "c": 7
     },
     {
       "type": "roll",
       "roll": 5
     },
     {
-      "type": "walk_and_act",
-      "unitId": 7,
-      "action": "build",
-      "r": 1,
-      "c": 9,
+      "type": "attack",
+      "unitId": 5,
+      "r": 4,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 4,
+      "c": 7,
       "isVolley": false
     },
     {
       "type": "move",
-      "unitId": 9,
-      "r": 3,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 6
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 9,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 9,
-      "r": 2,
-      "c": 7
+      "unitId": 5,
+      "r": 4,
+      "c": 5
     },
     {
       "type": "roll",
       "roll": 4
     },
     {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
       "type": "move",
-      "unitId": 6,
-      "r": 7,
+      "unitId": 5,
+      "r": 3,
       "c": 5
     },
     {
       "type": "roll",
-      "roll": 1
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 8,
+      "action": "destroy",
+      "r": 4,
+      "c": 2,
+      "isVolley": false
     },
     {
       "type": "move",
-      "unitId": 9,
+      "unitId": 8,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 5,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "build",
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "attack",
+      "unitId": 6,
+      "r": 3,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 6,
+      "r": 3,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 8,
+      "action": "build",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 5,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "build",
       "r": 2,
-      "c": 8
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 5,
+      "r": 3,
+      "c": 4
     },
     {
       "type": "roll",
@@ -1279,8 +985,168 @@
     },
     {
       "type": "move",
-      "unitId": 6,
+      "unitId": 8,
+      "r": 4,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 4,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "attack",
+      "unitId": 8,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 8,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 8,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 8,
+      "action": "build",
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 8,
       "r": 8,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 9,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 9,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 8,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 6,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 9,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 9,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 5,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 9,
+      "action": "build",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 10,
+      "action": "destroy",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 7,
       "c": 5
     },
     {
@@ -1290,7 +1156,672 @@
     {
       "type": "move",
       "unitId": 9,
+      "r": 4,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 6,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 9,
+      "action": "build",
+      "r": 6,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 10,
+      "action": "destroy",
       "r": 2,
+      "c": 3,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 10,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 9,
+      "r": 5,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 10,
+      "r": 2,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 5,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 9,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "move",
+      "unitId": 9,
+      "r": 3,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 7,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "move",
+      "unitId": 9,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 10,
+      "action": "build",
+      "r": 2,
+      "c": 3,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 10,
+      "r": 5,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 9,
+      "r": 3,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 10,
+      "r": 4,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 9,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 10,
+      "action": "build",
+      "r": 5,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 6,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "build",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 8,
+      "action": "build",
+      "r": 6,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 5,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 9,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "attack",
+      "unitId": 10,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 10,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 10,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 10,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 10,
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 6,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 10,
+      "action": "destroy",
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 10,
+      "r": 5,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 3,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 10,
+      "r": 4,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 10,
+      "action": "build",
+      "r": 4,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 7,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 10,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 12,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 6,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 12,
+      "r": 7,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 7,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 6,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 12,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 7,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 3,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 6,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "attack",
+      "r": 3,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 10,
+      "action": "build",
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 12,
+      "action": "build",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 11,
+      "r": 3,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 11,
+      "r": 3,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 11,
+      "r": 3,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 8,
+      "action": "destroy",
+      "r": 5,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "attack",
+      "unitId": 11,
+      "r": 3,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "build",
+      "r": 3,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 2,
+      "c": 6
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 8,
+      "action": "destroy",
+      "r": 6,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 12,
+      "action": "attack",
+      "r": 6,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "attack",
+      "unitId": 8,
+      "r": 6,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 8,
+      "r": 6,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 8,
+      "r": 6,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 8,
+      "r": 6,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 8,
+      "r": 6,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "build",
+      "r": 1,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "produce_tank"
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 2,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 6,
+      "c": 6
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 7,
       "c": 6
     },
     {
@@ -1298,21 +1829,747 @@
       "roll": 6
     },
     {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
+      "type": "produce_soldier"
     },
     {
       "type": "move",
-      "unitId": 1,
+      "unitId": 11,
+      "r": 2,
+      "c": 6
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 6,
+      "c": 6
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 7,
+      "c": 6
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 2,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 13,
+      "action": "attack",
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 14,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 14,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 6,
+      "c": 6
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 14,
+      "action": "build",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 2,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 5,
+      "c": 6
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 8,
+      "action": "build",
+      "r": 6,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 5,
+      "c": 6
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 15,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 15,
+      "r": 7,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 8,
+      "action": "build",
+      "r": 6,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 8,
+      "action": "destroy",
+      "r": 4,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 14,
+      "action": "attack",
+      "r": 5,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 14,
+      "r": 5,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 8,
+      "action": "build",
+      "r": 4,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 8,
+      "r": 5,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "attack",
+      "unitId": 14,
+      "r": 5,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 15,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 15,
+      "action": "build",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 2,
+      "c": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "build",
+      "r": 2,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "build",
+      "r": 3,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 1,
+      "c": 6
+    },
+    {
+      "type": "move",
+      "unitId": 14,
+      "r": 4,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 14,
+      "action": "build",
+      "r": 3,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 14,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "move",
+      "unitId": 14,
+      "r": 4,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 14,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "move",
+      "unitId": 15,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "build",
+      "r": 1,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 0,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 15,
+      "r": 4,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "build",
+      "r": 1,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 0,
+      "c": 9
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 15,
+      "action": "build",
+      "r": 3,
+      "c": 9,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 14,
+      "r": 4,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "build",
+      "r": 1,
+      "c": 9,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 14,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 11,
+      "r": 2,
+      "c": 10
+    },
+    {
+      "type": "move",
+      "unitId": 14,
+      "r": 4,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 14,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 13,
       "r": 5,
       "c": 3
     },
     {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 11,
+      "action": "build",
+      "r": 2,
+      "c": 9,
+      "isVolley": false
+    },
+    {
       "type": "move",
-      "unitId": 1,
+      "unitId": 15,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 17,
+      "action": "destroy",
+      "r": 2,
+      "c": 9,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 5,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 16,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 16,
+      "r": 7,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 13,
       "r": 6,
+      "c": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 5,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 16,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 6,
+      "c": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 5,
       "c": 3
     },
     {
@@ -1321,52 +2578,60 @@
     },
     {
       "type": "walk_and_act",
-      "unitId": 7,
+      "unitId": 16,
       "action": "build",
-      "r": 1,
-      "c": 7,
-      "isVolley": false
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 9,
-      "action": "build",
-      "r": 2,
-      "c": 7,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
       "r": 7,
-      "c": 5
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 7,
-      "action": "build",
-      "r": 1,
       "c": 8,
       "isVolley": false
     },
     {
       "type": "move",
-      "unitId": 7,
-      "r": 0,
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 6,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
       "c": 9
     },
     {
@@ -1374,10 +2639,7 @@
       "roll": 1
     },
     {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 4
+      "type": "skip"
     },
     {
       "type": "roll",
@@ -1385,9 +2647,25 @@
     },
     {
       "type": "move",
-      "unitId": 9,
-      "r": 1,
-      "c": 6
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 5,
+      "c": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
     },
     {
       "type": "roll",
@@ -1395,15 +2673,120 @@
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 4
     },
     {
       "type": "move",
-      "unitId": 1,
+      "unitId": 13,
       "r": 5,
       "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 18,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 18,
+      "r": 7,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 6,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 5,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
     },
     {
       "type": "roll",
@@ -1411,81 +2794,25 @@
     },
     {
       "type": "move",
-      "unitId": 7,
-      "r": 1,
-      "c": 10
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 4
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 7,
-      "action": "build",
+      "unitId": 17,
       "r": 2,
-      "c": 9,
-      "isVolley": false
+      "c": 9
     },
     {
       "type": "move",
-      "unitId": 7,
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
       "r": 3,
-      "c": 10
-    },
-    {
-      "type": "move",
-      "unitId": 7,
-      "r": 2,
-      "c": 10
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
-    },
-    {
-      "type": "move",
-      "unitId": 6,
-      "r": 7,
-      "c": 6
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 7,
-      "r": 4,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 9,
-      "r": 2,
-      "c": 6
+      "c": 2
     },
     {
       "type": "roll",
@@ -1493,27 +2820,220 @@
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 8,
-      "c": 5
+      "unitId": 17,
+      "r": 2,
+      "c": 9
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
+      "unitId": 17,
+      "r": 2,
+      "c": 8
     },
     {
       "type": "roll",
       "roll": 3
     },
     {
-      "type": "walk_and_act",
-      "unitId": 7,
-      "action": "build",
+      "type": "move",
+      "unitId": 13,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
       "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 16,
+      "r": 4,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 18,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 18,
+      "action": "build",
+      "r": 7,
       "c": 8,
       "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
     },
     {
       "type": "roll",
@@ -1521,21 +3041,15 @@
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
+      "unitId": 13,
+      "r": 2,
+      "c": 2
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
+      "unitId": 13,
+      "r": 4,
+      "c": 2
     },
     {
       "type": "roll",
@@ -1543,23 +3057,17 @@
     },
     {
       "type": "move",
-      "unitId": 9,
+      "unitId": 17,
       "r": 2,
-      "c": 5
+      "c": 9
     },
     {
       "type": "roll",
-      "roll": 2
+      "roll": 4
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
+      "unitId": 13,
       "r": 5,
       "c": 3
     },
@@ -1572,19 +3080,10 @@
     },
     {
       "type": "roll",
-      "roll": 2
+      "roll": 1
     },
     {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
+      "type": "skip"
     },
     {
       "type": "roll",
@@ -1592,70 +3091,22 @@
     },
     {
       "type": "walk_and_act",
-      "unitId": 11,
-      "action": "destroy",
-      "r": 2,
-      "c": 7,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 11,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 10,
+      "unitId": 19,
       "action": "destroy",
       "r": 7,
       "c": 8,
       "isVolley": false
     },
     {
-      "type": "roll",
-      "roll": 1
-    },
-    {
       "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 10,
+      "unitId": 19,
       "r": 7,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
       "c": 8
     },
     {
@@ -1664,87 +3115,117 @@
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 8,
-      "c": 5
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 10,
-      "r": 6,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 11,
-      "r": 2,
-      "c": 6
-    },
-    {
-      "type": "move",
-      "unitId": 7,
+      "unitId": 13,
       "r": 4,
-      "c": 7
+      "c": 2
     },
     {
       "type": "roll",
-      "roll": 5
+      "roll": 6
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
+      "unitId": 17,
+      "r": 2,
+      "c": 9
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
     },
     {
       "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 10,
-      "action": "build",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
+      "roll": 2
     },
     {
       "type": "move",
-      "unitId": 10,
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 13,
       "r": 4,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 5,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
       "c": 8
     },
     {
       "type": "roll",
-      "roll": 2
+      "roll": 6
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
+      "unitId": 13,
+      "r": 3,
+      "c": 2
     },
     {
       "type": "roll",
@@ -1752,19 +3233,22 @@
     },
     {
       "type": "move",
-      "unitId": 10,
-      "r": 5,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 4
+      "unitId": 17,
+      "r": 2,
+      "c": 9
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "skip"
     },
     {
       "type": "roll",
@@ -1772,86 +3256,125 @@
     },
     {
       "type": "move",
-      "unitId": 10,
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 13,
       "r": 4,
-      "c": 8
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 5,
+      "c": 3
     },
     {
       "type": "roll",
-      "roll": 6
+      "roll": 4
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
+      "unitId": 17,
+      "r": 2,
+      "c": 8
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
+      "unitId": 17,
+      "r": 2,
+      "c": 9
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
     },
     {
       "type": "roll",
       "roll": 5
     },
     {
-      "type": "walk_and_act",
-      "unitId": 11,
-      "action": "build",
-      "r": 2,
-      "c": 7,
-      "isVolley": false
-    },
-    {
       "type": "move",
-      "unitId": 10,
-      "r": 6,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 8,
-      "c": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "produce_soldier"
-    },
-    {
-      "type": "walk_and_act",
       "unitId": 13,
-      "action": "destroy",
-      "r": 2,
-      "c": 7,
-      "isVolley": false
+      "r": 6,
+      "c": 3
+    },
+    {
+      "type": "move",
+      "unitId": 13,
+      "r": 5,
+      "c": 3
     },
     {
       "type": "roll",
@@ -1859,97 +3382,22 @@
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 8,
-      "c": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 7,
-      "c": 5
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 12,
-      "action": "destroy",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 12,
-      "r": 7,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
       "c": 8
     },
     {
-      "type": "roll",
-      "roll": 5
-    },
-    {
       "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 6,
-      "r": 7,
-      "c": 5
+      "unitId": 17,
+      "r": 2,
+      "c": 9
     },
     {
       "type": "roll",
       "roll": 1
     },
     {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 10,
-      "r": 4,
-      "c": 8
+      "type": "skip"
     },
     {
       "type": "roll",
@@ -1957,96 +3405,34 @@
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 12,
-      "action": "build",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "produce_soldier"
-    },
-    {
-      "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
       "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 17,
+      "r": 2,
+      "c": 9
     },
     {
       "type": "roll",
       "roll": 1
     },
     {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
+      "type": "skip"
     },
     {
       "type": "roll",
@@ -2054,107 +3440,27 @@
     },
     {
       "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 14,
-      "action": "destroy",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 14,
-      "r": 7,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
       "c": 8
     },
     {
       "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
-      "c": 7
+      "c": 9
     },
     {
       "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
       "c": 8
     },
     {
       "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
+      "c": 9
     },
     {
       "type": "roll",
@@ -2163,194 +3469,12 @@
     {
       "type": "move",
       "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
       "r": 6,
       "c": 3
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
       "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
       "r": 5,
       "c": 3
     },
@@ -2360,250 +3484,21 @@
     },
     {
       "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
       "c": 8
     },
     {
       "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 1
+      "c": 9
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 12,
-      "r": 2,
-      "c": 10
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 14,
-      "action": "build",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
       "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "produce_soldier"
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "walk_and_act",
-      "unitId": 15,
-      "action": "destroy",
-      "r": 7,
-      "c": 8,
-      "isVolley": false
-    },
-    {
-      "type": "move",
-      "unitId": 15,
-      "r": 7,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
     },
     {
       "type": "roll",
@@ -2611,319 +3506,7 @@
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
       "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
       "r": 6,
       "c": 3
     },
@@ -2933,77 +3516,21 @@
     },
     {
       "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
-      "c": 7
+      "c": 9
     },
     {
       "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
       "c": 8
     },
     {
       "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
+      "c": 9
     },
     {
       "type": "roll",
@@ -3011,51 +3538,7 @@
     },
     {
       "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
       "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
       "r": 5,
       "c": 3
     },
@@ -3065,1483 +3548,27 @@
     },
     {
       "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
       "c": 8
     },
     {
       "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
-      "c": 7
+      "c": 9
     },
     {
       "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
       "c": 8
     },
     {
       "type": "move",
-      "unitId": 13,
+      "unitId": 17,
       "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 9,
-      "r": 0,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 6
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "roll",
-      "roll": 2
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 5
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 7
-    },
-    {
-      "type": "roll",
-      "roll": 4
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 6,
-      "c": 3
-    },
-    {
-      "type": "move",
-      "unitId": 1,
-      "r": 5,
-      "c": 3
-    },
-    {
-      "type": "roll",
-      "roll": 1
-    },
-    {
-      "type": "move",
-      "unitId": 13,
-      "r": 2,
-      "c": 8
+      "c": 9
     }
   ]
 }
