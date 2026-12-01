@@ -14,7 +14,7 @@ const projectRoot = path.resolve(__dirname, '..');
 
 const version = process.argv[2] || '1.0';
 const outputDir = path.resolve(
-  process.argv[3] || path.resolve(projectRoot, `../WALL-TACTIC-${version}`)
+  process.argv[3] || path.resolve(projectRoot, `../wall-tactics-releases/WALL-TACTIC-${version}`)
 );
 
 function stripModuleSyntax(code) {
@@ -41,6 +41,7 @@ function copyDir(src, dest) {
 const htmlRaw = fs.readFileSync(path.join(projectRoot, 'index.html'), 'utf8');
 const cssRaw = fs.readFileSync(path.join(projectRoot, 'style.css'), 'utf8');
 const i18nRaw = fs.readFileSync(path.join(projectRoot, 'src/i18n.js'), 'utf8');
+const soundRaw = fs.readFileSync(path.join(projectRoot, 'src/sound.js'), 'utf8');
 const engineRaw = fs.readFileSync(path.join(projectRoot, 'src/engine.js'), 'utf8');
 const mainRaw = fs.readFileSync(path.join(projectRoot, 'src/main.js'), 'utf8');
 
@@ -49,6 +50,8 @@ const bundledJs = [
   '  "use strict";',
   '  // ===== i18n.js =====',
   stripModuleSyntax(i18nRaw),
+  '  // ===== sound.js =====',
+  stripModuleSyntax(soundRaw),
   '  // ===== engine.js =====',
   stripModuleSyntax(engineRaw),
   '  // ===== main.js =====',
@@ -59,11 +62,11 @@ const bundledJs = [
 let bundledHtml = htmlRaw
   .replace(/<title>.*?<\/title>/, `<title>WALL TACTIC ${version} · 围墙战棋</title>`)
   .replace(
-    /<link\s+rel="stylesheet"\s+href="\.\/style\.css"\s*\/?>/,
+    /<link\s+rel="stylesheet"\s+href="\.\/style\.css(?:\?[^"]*)?"\s*\/?>/,
     `<style>\n${cssRaw}\n  </style>`
   )
   .replace(
-    /<script\s+type="module"\s+src="\.\/src\/main\.js"><\/script>/,
+    /<script\s+type="module"\s+src="\.\/src\/main\.js(?:\?[^"]*)?"><\/script>/,
     `<script>\n${bundledJs}\n  </script>`
   );
 
@@ -99,3 +102,4 @@ fs.writeFileSync(path.join(outputDir, 'README.txt'), readme, 'utf8');
 
 console.log(`Built release ${version} -> ${bundleFile}`);
 console.log(`Saved source snapshot -> ${sourceSnapshotDir}`);
+

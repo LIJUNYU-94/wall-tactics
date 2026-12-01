@@ -21,12 +21,24 @@ import {
   produceSoldiers,
   produceTanks,
   moveUnit,
-  buildWall,
-  destroyWall,
   attackTarget,
   walkAndAct,
 } from './engine.js';
 import { createTranslator } from './i18n.js';
+import {
+  isMuted,
+  toggleMute,
+  playTurnSwitch,
+  playDiceTick,
+  playSoldierProduce,
+  playSoldierAttack,
+  playSoldierDeath,
+  playTankProduce,
+  playTankMove,
+  playTankAttack,
+  playTankDeath,
+  playVictory,
+} from './sound.js';
 
 const SAVE_KEY = 'wall_tactics_save_v1';
 
@@ -35,20 +47,43 @@ let state = createInitialState();
 let lang = 'zh';
 let t = createTranslator(lang);
 
-let selectedCell = null; // { r, c }
-let actionMode = null;   // null | 'move' | 'build' | 'destroy' | 'attack' | 'volley'
+let selectedCell = null;     // { r, c }
+let actionMode = null;       // null | 'move' | 'build' | 'destroy' | 'attack' | 'volley'
 let isRollingAnim = false;
+let diceHoldState = null;    // null | { roll, skipped }
+let isMovingAnim = false;
+let animatingUnitId = null;
+let hitFlashKey = null;
 let toastTimer = null;
+let autoSkipTimer = null;
+let diceCloseTimer = null;
 
 // ==================== DOM REFS ====================
+const elBoardTopBar = document.getElementById('board-top-bar');
+const elTopPlayerDot = document.getElementById('top-player-dot');
+const elTopPlayerLabel = document.getElementById('top-player-label');
+const elApLabel = document.getElementById('ui-ap-label');
+const elApPips = document.getElementById('ui-ap-pips');
+const elApValue = document.getElementById('ui-ap-value');
+
 const elCoordTop = document.getElementById('coord-top');
 const elCoordLeft = document.getElementById('coord-left');
 const elBoard = document.getElementById('board-grid');
+const elMoveAnimLayer = document.getElementById('move-anim-layer');
 const elHintBar = document.getElementById('action-hint-bar');
+
+const elDiceOverlay = document.getElementById('dice-overlay');
+const elDiceModalCard = document.getElementById('dice-modal-card');
+const elDiceTurnTag = document.getElementById('dice-turn-tag');
+const elDiceTurnTitle = document.getElementById('dice-turn-title');
+const elDiceBox = document.getElementById('dice-box');
+const elDicePromptText = document.getElementById('dice-prompt-text');
+const btnRoll = document.getElementById('btn-roll');
 
 const elTitle = document.getElementById('ui-title');
 const elSubtitle = document.getElementById('ui-subtitle');
 const elTurnPill = document.getElementById('ui-turn-pill');
+const btnMute = document.getElementById('btn-mute');
 const btnLang = document.getElementById('btn-lang');
 
 const cardP1 = document.getElementById('card-p1');
@@ -62,13 +97,10 @@ const p2HqBar = document.getElementById('p2-hq-bar');
 const p1Metrics = document.getElementById('p1-metrics');
 const p2Metrics = document.getElementById('p2-metrics');
 
-const elDiceBox = document.getElementById('dice-box');
-const elApLabel = document.getElementById('ui-ap-label');
-const elApValue = document.getElementById('ui-ap-value');
-const btnRoll = document.getElementById('btn-roll');
-const btnSkip = document.getElementById('btn-skip');
 const btnProdSoldier = document.getElementById('btn-prod-soldier');
 const btnProdTank = document.getElementById('btn-prod-tank');
+const elIconProdSoldier = document.getElementById('icon-prod-soldier');
+const elIconProdTank = document.getElementById('icon-prod-tank');
 const elProdSoldierLabel = document.getElementById('ui-prod-soldier-label');
 const elProdTankLabel = document.getElementById('ui-prod-tank-label');
 const elProdSoldierBadge = document.getElementById('ui-prod-soldier-badge');
@@ -101,7 +133,7 @@ const btnPlayAgain = document.getElementById('btn-play-again');
 
 const elToast = document.getElementById('toast');
 
-// ==================== SVG ICONS ====================
+// ==================== SVG ICONS (1.1 REDESIGN) ====================
 function getDiceSvg(val) {
   const pipsMap = {
     1: [[24, 24]],
@@ -112,26 +144,70 @@ function getDiceSvg(val) {
     6: [[14, 12], [34, 12], [14, 24], [34, 24], [14, 36], [34, 36]],
   };
   if (!val) {
-    return `<svg viewBox="0 0 48 48" width="40" height="40">
-      <text x="24" y="31" text-anchor="middle" font-size="22" font-weight="800" fill="#94a3b8">?</text>
+    return `<svg viewBox="0 0 48 48" width="76" height="76">
+      <text x="24" y="33" text-anchor="middle" font-size="26" font-weight="900" fill="#64748b">?</text>
     </svg>`;
   }
   const dots = (pipsMap[val] || [])
-    .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="4.2" fill="${val === 1 || val === 6 ? '#dc2626' : '#0f172a'}" />`)
+    .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="4.6" fill="${val === 1 || val === 6 ? '#dc2626' : '#0f172a'}" />`)
     .join('');
-  return `<svg viewBox="0 0 48 48" width="42" height="42">${dots}</svg>`;
+  return `<svg viewBox="0 0 48 48" width="80" height="80">${dots}</svg>`;
 }
 
-const SVG_SOLDIER = `<svg class="unit-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="12" cy="7" r="3.5" fill="currentColor" stroke="none"/>
-  <path d="M5.5 20c.8-4.2 3-6.5 6.5-6.5s5.7 2.3 6.5 6.5" fill="currentColor" stroke="none"/>
-  <path d="M17.5 11.5l3-3M19 8.5l1.5 1.5" stroke="currentColor" stroke-width="1.8"/>
+/** Realistic flat-tactical brick/fortress wall SVG */
+function getWallSvg(owner) {
+  const palette = owner === 1
+    ? { base: '#2563eb', top: '#60a5fa', dark: '#1e3a8a', mortar: '#bfdbfe' }
+    : { base: '#dc2626', top: '#f87171', dark: '#7f1d1d', mortar: '#fecaca' };
+
+  return `<svg viewBox="0 0 36 36" fill="none">
+    <!-- Battlement top teeth -->
+    <rect x="2" y="3" width="8" height="5" rx="1" fill="${palette.top}"/>
+    <rect x="14" y="3" width="8" height="5" rx="1" fill="${palette.top}"/>
+    <rect x="26" y="3" width="8" height="5" rx="1" fill="${palette.top}"/>
+    <!-- Main fortress body -->
+    <rect x="2" y="7" width="32" height="26" rx="2.5" fill="${palette.base}"/>
+    <!-- Bottom shadow ledge -->
+    <rect x="2" y="29" width="32" height="4" rx="1.5" fill="${palette.dark}" fill-opacity="0.65"/>
+    <!-- Brick mortar lines -->
+    <line x1="2" y1="14.5" x2="34" y2="14.5" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="2" y1="22" x2="34" y2="22" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="12" y1="7" x2="12" y2="14.5" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="24" y1="7" x2="24" y2="14.5" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="18" y1="14.5" x2="18" y2="22" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="11" y1="22" x2="11" y2="29" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="25" y1="22" x2="25" y2="29" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Outer crisp border -->
+    <rect x="2.5" y="7.5" width="31" height="25" rx="2" stroke="${palette.dark}" stroke-opacity="0.45" stroke-width="1"/>
+  </svg>`;
+}
+
+/** Clean round soldier head + helmet icon */
+const SVG_SOLDIER_HEAD = `<svg class="unit-svg" viewBox="0 0 24 24" fill="currentColor">
+  <!-- Helmet dome -->
+  <path d="M5.5 11.5C5.5 7.4 8.4 4.5 12 4.5s6.5 2.9 6.5 7H5.5z"/>
+  <!-- Helmet brim -->
+  <rect x="4.5" y="10.8" width="15" height="2" rx="1"/>
+  <!-- Face -->
+  <path d="M7.5 12.8h9v1.5c0 2.5-2 4.5-4.5 4.5s-4.5-2-4.5-4.5v-1.5z" fill-opacity="0.88"/>
+  <!-- Minimal tactical eyes -->
+  <circle cx="10.2" cy="14.6" r="0.85" fill="#0f172a"/>
+  <circle cx="13.8" cy="14.6" r="0.85" fill="#0f172a"/>
 </svg>`;
 
+/** Refined tactical tank icon */
 const SVG_TANK = `<svg class="unit-svg" viewBox="0 0 24 24" fill="currentColor">
-  <rect x="3" y="13" width="18" height="6" rx="3"/>
-  <rect x="6" y="8" width="10" height="5" rx="2"/>
-  <rect x="14" y="9.3" width="8" height="2.4" rx="1"/>
+  <!-- Main barrel -->
+  <rect x="13" y="8.2" width="9" height="2.4" rx="1"/>
+  <rect x="20.4" y="7.6" width="2" height="3.6" rx="0.6"/>
+  <!-- Turret -->
+  <path d="M6.5 12.5V9.5c0-1.4 1.1-2.5 2.5-2.5h4.2c1.4 0 2.5 1.1 2.5 2.5v3H6.5z"/>
+  <!-- Armored hull & tracks -->
+  <rect x="2.5" y="12.5" width="18" height="6.2" rx="3.1"/>
+  <!-- Road wheels -->
+  <circle cx="6.2" cy="15.6" r="1.35" fill="#0f172a" fill-opacity="0.5"/>
+  <circle cx="11.5" cy="15.6" r="1.35" fill="#0f172a" fill-opacity="0.5"/>
+  <circle cx="16.8" cy="15.6" r="1.35" fill="#0f172a" fill-opacity="0.5"/>
 </svg>`;
 
 function getBaseSvg(type, owner) {
@@ -145,6 +221,20 @@ function getBaseSvg(type, owner) {
     <polygon points="12,3 21,12 12,21 3,12" fill="${color}" fill-opacity="0.18"/>
     <circle cx="12" cy="12" r="2.6" fill="${color}"/>
   </svg>`;
+}
+
+function buildUnitTokenHtml(unit, hiddenForAnim = false) {
+  const hpRatio = unit.hp / unit.maxHp;
+  const hpCls = hpRatio <= 0.35 ? 'low' : hpRatio <= 0.65 ? 'mid' : '';
+  return `
+    <div class="unit-token ${unit.type} p${unit.owner} ${hiddenForAnim ? 'hidden-for-anim' : ''}">
+      <span class="unit-hp-num">${unit.hp}</span>
+      ${unit.type === 'soldier' ? SVG_SOLDIER_HEAD : SVG_TANK}
+      <div class="unit-hp-bar">
+        <div class="unit-hp-fill ${hpCls}" style="width:${Math.max(0, hpRatio * 100)}%"></div>
+      </div>
+    </div>
+  `;
 }
 
 // ==================== HELPERS ====================
@@ -163,25 +253,29 @@ function showToast(msg) {
   toastTimer = setTimeout(() => elToast.classList.add('hidden'), 2200);
 }
 
+function clearPendingTimers() {
+  clearTimeout(autoSkipTimer);
+  clearTimeout(diceCloseTimer);
+  diceHoldState = null;
+}
+
 function getSelectedUnit() {
   if (!selectedCell) return null;
   return getUnitAt(state, selectedCell.r, selectedCell.c);
 }
 
 function getActiveHighlights() {
-  const map = new Map(); // key `${r},${c}` -> { mode, cost, extra }
+  const map = new Map();
   const unit = getSelectedUnit();
-  if (!unit || state.phase !== 'ACTION' || unit.owner !== state.currentPlayer) {
+  if (!unit || state.phase !== 'ACTION' || unit.owner !== state.currentPlayer || isMovingAnim) {
     return map;
   }
 
-  // Smart default mode (actionMode === null): highlight all BFS reachable move cells
   if (actionMode === null || actionMode === 'move') {
     for (const tgt of getMoveTargets(state, unit)) {
       map.set(`${tgt.r},${tgt.c}`, { mode: 'move', cost: tgt.cost });
     }
     if (actionMode === null) {
-      // Also highlight immediate attack targets softly in smart default mode
       for (const tgt of getUnitAttackTargets(state, unit)) {
         if (tgt.kind !== 'wall') {
           map.set(`${tgt.r},${tgt.c}`, { mode: 'attack', cost: tgt.cost, kind: tgt.kind });
@@ -225,6 +319,58 @@ function getVolleyableTargets(unit) {
   });
 }
 
+// ==================== ANIMATIONS ====================
+function animateUnitAlongPath(unitSnapshot, path, onComplete) {
+  if (!path || path.length < 2) {
+    onComplete();
+    return;
+  }
+
+  isMovingAnim = true;
+  animatingUnitId = unitSnapshot.id;
+  if (unitSnapshot.type === 'tank') {
+    playTankMove(path.length - 1);
+  }
+  renderBoard();
+
+  elMoveAnimLayer.innerHTML = '';
+  const ghost = document.createElement('div');
+  ghost.className = 'anim-unit-ghost';
+  ghost.innerHTML = buildUnitTokenHtml(unitSnapshot, false);
+  ghost.style.transition = 'none';
+  ghost.style.transform = `translate(${path[0].c * 100}%, ${path[0].r * 100}%)`;
+  elMoveAnimLayer.appendChild(ghost);
+
+  // Force reflow before enabling smooth step transition
+  void ghost.offsetWidth;
+  ghost.style.transition = 'transform 95ms linear';
+
+  let stepIdx = 1;
+  const runNextStep = () => {
+    if (stepIdx >= path.length) {
+      elMoveAnimLayer.innerHTML = '';
+      isMovingAnim = false;
+      animatingUnitId = null;
+      onComplete();
+      return;
+    }
+    const pt = path[stepIdx];
+    ghost.style.transform = `translate(${pt.c * 100}%, ${pt.r * 100}%)`;
+    stepIdx++;
+    setTimeout(runNextStep, 98);
+  };
+
+  requestAnimationFrame(runNextStep);
+}
+
+function triggerHitFlash(r, c) {
+  hitFlashKey = `${r},${c}`;
+  renderBoard();
+  setTimeout(() => {
+    hitFlashKey = null;
+  }, 240);
+}
+
 // ==================== RENDERING ====================
 function initCoords() {
   elCoordTop.innerHTML = '';
@@ -240,10 +386,72 @@ function initCoords() {
   }
 }
 
+function renderBoardTopBar() {
+  elBoardTopBar.className = `board-top-bar p${state.currentPlayer}`;
+  elTopPlayerDot.className = `player-dot p${state.currentPlayer}`;
+  elTopPlayerLabel.textContent = playerName(state.currentPlayer);
+  elApLabel.textContent = t('ap');
+
+  const apCount = state.phase === 'ROLL' ? 0 : state.ap;
+  elApValue.textContent = state.phase === 'ROLL' ? '-' : String(apCount);
+
+  elApPips.innerHTML = '';
+  for (let i = 1; i <= 6; i++) {
+    const pip = document.createElement('span');
+    pip.className = `ap-pip ${i <= apCount ? `active p${state.currentPlayer}` : ''}`;
+    elApPips.appendChild(pip);
+  }
+}
+
+function renderDiceOverlay() {
+  if (state.phase === 'GAME_OVER') {
+    elDiceOverlay.classList.add('hidden');
+    return;
+  }
+
+  const shouldShow =
+    state.phase === 'ROLL' ||
+    state.phase === 'NO_ACTION' ||
+    isRollingAnim ||
+    diceHoldState !== null;
+
+  if (!shouldShow) {
+    elDiceOverlay.classList.add('hidden');
+    return;
+  }
+
+  elDiceOverlay.classList.remove('hidden');
+  elDiceModalCard.className = `dice-modal-card p${state.currentPlayer}`;
+  elDiceTurnTag.textContent = t('turn', { n: state.turn });
+  elDiceTurnTitle.textContent = t('turnBanner', { player: playerName(state.currentPlayer) });
+
+  if (isRollingAnim) {
+    btnRoll.disabled = true;
+    elDicePromptText.className = 'dice-prompt-text';
+    elDicePromptText.textContent = t('rolling');
+  } else if (diceHoldState) {
+    btnRoll.disabled = true;
+    elDiceBox.innerHTML = getDiceSvg(diceHoldState.roll);
+    if (diceHoldState.skipped) {
+      elDicePromptText.className = 'dice-prompt-text warning';
+      elDicePromptText.textContent = t('noActionBanner', { roll: diceHoldState.roll });
+    } else {
+      elDicePromptText.className = 'dice-prompt-text';
+      elDicePromptText.textContent = t('rollResult', { roll: diceHoldState.roll });
+    }
+  } else {
+    btnRoll.disabled = false;
+    elDiceBox.classList.remove('rolling', 'landed');
+    elDiceBox.innerHTML = getDiceSvg(null);
+    elDicePromptText.className = 'dice-prompt-text';
+    elDicePromptText.textContent = t('dicePrompt');
+  }
+}
+
 function renderBoard() {
+  renderBoardTopBar();
   const highlights = getActiveHighlights();
 
-  // Map facility interior cells for subtle tint + badge
   const interiorOwner = new Map();
   const baseFacilityMap = new Map();
   for (const base of state.bases) {
@@ -266,6 +474,8 @@ function renderBoard() {
       cellEl.dataset.c = c;
 
       const key = `${r},${c}`;
+      if (hitFlashKey === key) cellEl.classList.add('hit-flash');
+
       const base = getBaseAt(state, r, c);
       const wallOwner = state.walls[r][c];
       const unit = getUnitAt(state, r, c);
@@ -304,24 +514,17 @@ function renderBoard() {
       }
 
       if (wallOwner) {
-        const wallEl = document.createElement('div');
-        wallEl.className = `wall-block p${wallOwner}`;
-        cellEl.appendChild(wallEl);
+        const wallWrap = document.createElement('div');
+        wallWrap.className = 'wall-svg-wrap';
+        wallWrap.innerHTML = getWallSvg(wallOwner);
+        cellEl.appendChild(wallWrap);
       }
 
       if (unit) {
-        const tok = document.createElement('div');
-        tok.className = `unit-token p${unit.owner}`;
-        const hpRatio = unit.hp / unit.maxHp;
-        const hpCls = hpRatio <= 0.35 ? 'low' : hpRatio <= 0.65 ? 'mid' : '';
-        tok.innerHTML = `
-          <span class="unit-hp-num">${unit.hp}</span>
-          ${unit.type === 'soldier' ? SVG_SOLDIER : SVG_TANK}
-          <div class="unit-hp-bar">
-            <div class="unit-hp-fill ${hpCls}" style="width:${Math.max(0, hpRatio * 100)}%"></div>
-          </div>
-        `;
-        cellEl.appendChild(tok);
+        const temp = document.createElement('div');
+        temp.style.display = 'contents';
+        temp.innerHTML = buildUnitTokenHtml(unit, unit.id === animatingUnitId);
+        cellEl.appendChild(temp.firstElementChild);
       }
 
       if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
@@ -350,7 +553,12 @@ function renderBoard() {
   // Action hint bar
   const selectedUnit = getSelectedUnit();
   const isOwnActiveUnit =
-    selectedUnit && state.phase === 'ACTION' && selectedUnit.owner === state.currentPlayer;
+    selectedUnit &&
+    state.phase === 'ACTION' &&
+    selectedUnit.owner === state.currentPlayer &&
+    !diceHoldState &&
+    !isMovingAnim;
+
   if (isOwnActiveUnit && actionMode) {
     const modeLabelMap = {
       move: t('actionMove'),
@@ -373,6 +581,7 @@ function renderSidebar() {
   elTitle.textContent = t('appTitle');
   elSubtitle.textContent = t('appSubtitle');
   elTurnPill.textContent = t('turn', { n: state.turn });
+  btnMute.textContent = isMuted() ? '🔇' : '🔊';
   btnLang.textContent = t('langSwitch');
 
   // Player cards
@@ -399,38 +608,19 @@ function renderSidebar() {
   p1Metrics.innerHTML = renderMetrics(s1);
   p2Metrics.innerHTML = renderMetrics(s2);
 
-  // Dice & AP
-  elApLabel.textContent = `${playerName(state.currentPlayer)} · ${t('ap')}`;
-  elApValue.textContent = state.phase === 'ROLL' ? '-' : String(state.ap);
-  if (!isRollingAnim) {
-    elDiceBox.innerHTML = getDiceSvg(state.phase === 'ROLL' ? null : state.lastRoll);
-  }
-
-  btnRoll.className = `btn btn-primary p${state.currentPlayer}-turn`;
-  if (state.phase === 'ROLL') {
-    btnRoll.classList.remove('hidden');
-    btnRoll.disabled = isRollingAnim;
-    btnRoll.textContent = isRollingAnim ? t('rolling') : t('rollDice');
-    btnSkip.classList.add('hidden');
-  } else if (state.phase === 'NO_ACTION') {
-    btnRoll.classList.add('hidden');
-    btnSkip.classList.remove('hidden');
-    btnSkip.textContent = t('skipTurn');
-  } else {
-    btnRoll.classList.remove('hidden');
-    btnRoll.disabled = true;
-    btnRoll.textContent = t('rollDice');
-    btnSkip.classList.add('hidden');
-  }
-
-  // Production buttons
+  // Enlarged Production Buttons with Icons
   const curSummary = state.currentPlayer === 1 ? s1 : s2;
+  elIconProdSoldier.className = `produce-icon p${state.currentPlayer}`;
+  elIconProdTank.className = `produce-icon p${state.currentPlayer}`;
+  elIconProdSoldier.innerHTML = SVG_SOLDIER_HEAD;
+  elIconProdTank.innerHTML = SVG_TANK;
+
   elProdSoldierLabel.textContent = t('produceSoldier');
   elProdTankLabel.textContent = t('produceTank');
   elProdSoldierBadge.textContent = String(curSummary.barracksReady);
   elProdTankBadge.textContent = String(curSummary.factoriesReady);
-  btnProdSoldier.disabled = !canProduceSoldiers(state);
-  btnProdTank.disabled = !canProduceTanks(state);
+  btnProdSoldier.disabled = !canProduceSoldiers(state) || isMovingAnim || Boolean(diceHoldState);
+  btnProdTank.disabled = !canProduceTanks(state) || isMovingAnim || Boolean(diceHoldState);
 
   // Selection details & actions
   renderSelectionPanel();
@@ -459,7 +649,7 @@ function renderSidebar() {
   btnRule.textContent = t('btnRule');
   btnReset.textContent = t('btnReset');
 
-  // Rules modal text
+  // Rules modal
   elRulesTitle.textContent = t('rulesTitle');
   btnCloseRules.textContent = t('rulesClose');
   elRulesContent.innerHTML = t('rulesHtml');
@@ -510,14 +700,12 @@ function renderSelectionPanel() {
       </div>
     `;
 
-    // Show action buttons if unit belongs to current player in ACTION phase
     if (state.phase === 'ACTION' && unit.owner === state.currentPlayer) {
       const moveList = getMoveTargets(state, unit);
       const volleyList = getVolleyableTargets(unit);
 
       addActionButton('move', `${t('actionMove')} (${stats.moveCost} AP)`, moveList.length === 0);
       if (unit.type === 'soldier') {
-        // Keep Build/Destroy enabled even if not adjacent yet, since walkAndAct can walk there!
         addActionButton('build', t('actionBuildWall'), state.ap < 1);
         addActionButton('destroy', t('actionDestroyWall'), state.ap < 1);
       }
@@ -601,6 +789,29 @@ function clearActionMode() {
 function renderAll() {
   renderBoard();
   renderSidebar();
+  renderDiceOverlay();
+}
+
+// ==================== SFX DISPATCH ====================
+function playPostActionSfx(actionKind, res, prevPlayer, targetR, targetC) {
+  if (actionKind === 'attack' || (actionKind === 'destroy' && res.attackerType === 'tank')) {
+    if (res.attackerType === 'tank') playTankAttack();
+    else playSoldierAttack();
+    if (targetR !== undefined && targetC !== undefined) {
+      triggerHitFlash(targetR, targetC);
+    }
+    if (res.destroyedType === 'soldier') {
+      setTimeout(playSoldierDeath, 110);
+    } else if (res.destroyedType === 'tank') {
+      setTimeout(playTankDeath, 130);
+    }
+  }
+
+  if (state.phase === 'GAME_OVER') {
+    setTimeout(playVictory, 180);
+  } else if (state.currentPlayer !== prevPlayer) {
+    setTimeout(playTurnSwitch, 140);
+  }
 }
 
 // ==================== INTERACTIONS ====================
@@ -617,8 +828,22 @@ function syncSelectionAfterAction(unitId, keepStickyMode) {
   }
 }
 
+function finalizeActionWithAnimation(unitSnapshot, unitId, keepStickyMode, actionKind, res, prevPlayer, targetR, targetC) {
+  if (res.path && res.path.length >= 2) {
+    animateUnitAlongPath(unitSnapshot, res.path, () => {
+      syncSelectionAfterAction(unitId, keepStickyMode);
+      playPostActionSfx(actionKind, res, prevPlayer, targetR, targetC);
+      renderAll();
+    });
+  } else {
+    syncSelectionAfterAction(unitId, keepStickyMode);
+    playPostActionSfx(actionKind, res, prevPlayer, targetR, targetC);
+    renderAll();
+  }
+}
+
 function onCellClick(r, c) {
-  if (state.phase === 'GAME_OVER') return;
+  if (state.phase === 'GAME_OVER' || isMovingAnim || isRollingAnim || diceHoldState) return;
 
   const selectedUnit = getSelectedUnit();
   const isOwnActiveUnit =
@@ -628,7 +853,6 @@ function onCellClick(r, c) {
   const clickedBase = getBaseAt(state, r, c);
   const clickedWall = state.walls[r][c];
 
-  // If no active friendly unit is currently selected, just select the clicked cell
   if (!isOwnActiveUnit) {
     actionMode = null;
     selectedCell = { r, c };
@@ -637,10 +861,11 @@ function onCellClick(r, c) {
   }
 
   const unitId = selectedUnit.id;
+  const unitSnapshot = { ...selectedUnit };
+  const prevPlayer = state.currentPlayer;
   const isSelfClick = r === selectedUnit.r && c === selectedUnit.c;
   const isOtherFriendlyUnit = clickedUnit && clickedUnit.owner === state.currentPlayer && !isSelfClick;
 
-  // Clicking another friendly unit switches selection to it
   if (isOtherFriendlyUnit) {
     selectedCell = { r, c };
     if (clickedUnit.type !== 'soldier' && (actionMode === 'build' || actionMode === 'destroy')) {
@@ -650,7 +875,6 @@ function onCellClick(r, c) {
     return;
   }
 
-  // Clicking self: in default mode (soldier) enters Build Wall mode; in locked mode exits locked mode
   if (isSelfClick) {
     if (actionMode !== null) {
       actionMode = null;
@@ -661,24 +885,25 @@ function onCellClick(r, c) {
     return;
   }
 
-  // ===== CASE A: Sticky explicit mode is active =====
+  // ===== CASE A: Sticky explicit mode =====
   if (actionMode !== null) {
+    const modeUsed = actionMode;
     let res = { ok: false };
     let errKey = 'errImpossibleMove';
 
-    if (actionMode === 'move') {
+    if (modeUsed === 'move') {
       res = moveUnit(state, unitId, r, c);
       errKey = 'errImpossibleMove';
-    } else if (actionMode === 'build') {
+    } else if (modeUsed === 'build') {
       res = walkAndAct(state, unitId, 'build', r, c, false);
       errKey = 'errImpossibleBuild';
-    } else if (actionMode === 'destroy') {
+    } else if (modeUsed === 'destroy') {
       res = walkAndAct(state, unitId, 'destroy', r, c, false);
       errKey = 'errImpossibleDestroy';
-    } else if (actionMode === 'attack') {
+    } else if (modeUsed === 'attack') {
       res = walkAndAct(state, unitId, 'attack', r, c, false);
       errKey = 'errImpossibleAttack';
-    } else if (actionMode === 'volley') {
+    } else if (modeUsed === 'volley') {
       const attackers = getVolleyAttackers(state, selectedUnit.type, r, c, selectedUnit.owner);
       if (attackers.length >= 2) {
         res = attackTarget(state, unitId, r, c, true);
@@ -691,14 +916,20 @@ function onCellClick(r, c) {
       return;
     }
 
-    // Keep sticky mode active for consecutive clicks!
-    syncSelectionAfterAction(unitId, true);
-    renderAll();
+    finalizeActionWithAnimation(
+      unitSnapshot,
+      unitId,
+      true,
+      modeUsed === 'volley' ? 'attack' : modeUsed,
+      res,
+      prevPlayer,
+      r,
+      c
+    );
     return;
   }
 
-  // ===== CASE B: Smart Default Mode (actionMode === null) =====
-  // 1. Click enemy unit OR empty enemy HQ -> Attack (auto walk into range if possible)
+  // ===== CASE B: Smart Default Mode =====
   const isEnemyUnit = clickedUnit && clickedUnit.owner !== state.currentPlayer;
   const isEnemyHq = !clickedUnit && clickedBase && clickedBase.type === 'hq' && clickedBase.owner !== state.currentPlayer;
   if (isEnemyUnit || isEnemyHq) {
@@ -707,84 +938,108 @@ function onCellClick(r, c) {
       showToast(t('errImpossibleAttack'));
       return;
     }
-    syncSelectionAfterAction(unitId, false);
-    renderAll();
+    finalizeActionWithAnimation(unitSnapshot, unitId, false, 'attack', res, prevPlayer, r, c);
     return;
   }
 
-  // 2. Click any wall (enemy wall or own wall to open door) -> Destroy wall (auto walk if possible)
   if (clickedWall !== 0) {
     const res = walkAndAct(state, unitId, 'destroy', r, c, false);
     if (!res.ok) {
       showToast(t('errImpossibleDestroy'));
       return;
     }
-    syncSelectionAfterAction(unitId, false);
-    renderAll();
+    finalizeActionWithAnimation(unitSnapshot, unitId, false, 'destroy', res, prevPlayer, r, c);
     return;
   }
 
-  // 3. Click empty cell -> Multi-step BFS move
   const res = moveUnit(state, unitId, r, c);
   if (!res.ok) {
     showToast(t('errImpossibleMove'));
     return;
   }
-  syncSelectionAfterAction(unitId, false);
-  renderAll();
+  finalizeActionWithAnimation(unitSnapshot, unitId, false, 'move', res, prevPlayer, r, c);
 }
 
 function handleRollDice() {
-  if (state.phase !== 'ROLL' || isRollingAnim) return;
+  if (state.phase !== 'ROLL' || isRollingAnim || diceHoldState) return;
   isRollingAnim = true;
   actionMode = null;
+  elDiceBox.classList.remove('landed');
   elDiceBox.classList.add('rolling');
-  renderSidebar();
+  renderDiceOverlay();
 
   let ticks = 0;
   const interval = setInterval(() => {
     const fake = Math.floor(Math.random() * 6) + 1;
     elDiceBox.innerHTML = getDiceSvg(fake);
+    playDiceTick();
     ticks++;
-    if (ticks >= 8) {
+    if (ticks >= 10) {
       clearInterval(interval);
       isRollingAnim = false;
       elDiceBox.classList.remove('rolling');
+      elDiceBox.classList.add('landed');
+
       const res = rollDice(state);
-      elDiceBox.innerHTML = getDiceSvg(res.roll);
-      if (res.skipped) {
-        showToast(t('noActionBanner', { roll: res.roll }));
-      }
+      diceHoldState = { roll: res.roll, skipped: res.skipped };
       renderAll();
+
+      if (res.skipped) {
+        // Automatically advance to opponent's turn after showing result briefly
+        autoSkipTimer = setTimeout(() => {
+          confirmSkipTurn(state);
+          diceHoldState = null;
+          selectedCell = null;
+          actionMode = null;
+          playTurnSwitch();
+          renderAll();
+        }, 1050);
+      } else {
+        // Show big landed dice briefly, then dismiss into ACTION phase
+        diceCloseTimer = setTimeout(() => {
+          diceHoldState = null;
+          renderAll();
+        }, 420);
+      }
     }
   }, 55);
 }
 
 btnRoll.addEventListener('click', handleRollDice);
 
-btnSkip.addEventListener('click', () => {
-  confirmSkipTurn(state);
-  selectedCell = null;
-  actionMode = null;
-  renderAll();
-});
-
 btnProdSoldier.addEventListener('click', () => {
+  if (isMovingAnim || diceHoldState) return;
+  const prevPlayer = state.currentPlayer;
   const res = produceSoldiers(state);
   if (res.ok) {
+    playSoldierProduce();
     actionMode = null;
     if (state.phase === 'ROLL') selectedCell = null;
+    if (state.currentPlayer !== prevPlayer) {
+      setTimeout(playTurnSwitch, 200);
+    }
     renderAll();
   }
 });
 
 btnProdTank.addEventListener('click', () => {
+  if (isMovingAnim || diceHoldState) return;
+  const prevPlayer = state.currentPlayer;
   const res = produceTanks(state);
   if (res.ok) {
+    playTankProduce();
     actionMode = null;
     if (state.phase === 'ROLL') selectedCell = null;
+    if (state.currentPlayer !== prevPlayer) {
+      setTimeout(playTurnSwitch, 240);
+    }
     renderAll();
   }
+});
+
+btnMute.addEventListener('click', () => {
+  toggleMute();
+  renderSidebar();
 });
 
 btnLang.addEventListener('click', () => {
@@ -806,6 +1061,7 @@ btnLoad.addEventListener('click', () => {
     return;
   }
   try {
+    clearPendingTimers();
     state = deserializeState(raw);
     selectedCell = null;
     actionMode = null;
@@ -834,6 +1090,7 @@ inputImportFile.addEventListener('change', (e) => {
   const reader = new FileReader();
   reader.onload = () => {
     try {
+      clearPendingTimers();
       state = deserializeState(String(reader.result));
       selectedCell = null;
       actionMode = null;
@@ -855,6 +1112,7 @@ modalRules.addEventListener('click', (e) => {
 
 btnReset.addEventListener('click', () => {
   if (window.confirm(t('confirmReset'))) {
+    clearPendingTimers();
     state = createInitialState();
     selectedCell = null;
     actionMode = null;
@@ -863,6 +1121,7 @@ btnReset.addEventListener('click', () => {
 });
 
 btnPlayAgain.addEventListener('click', () => {
+  clearPendingTimers();
   state = createInitialState();
   selectedCell = null;
   actionMode = null;
@@ -873,7 +1132,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!modalRules.classList.contains('hidden')) {
       modalRules.classList.add('hidden');
-    } else if (actionMode) {
+    } else if (actionMode || selectedCell) {
       clearActionMode();
     }
   }
@@ -882,4 +1141,3 @@ window.addEventListener('keydown', (e) => {
 // ==================== BOOT ====================
 initCoords();
 renderAll();
-

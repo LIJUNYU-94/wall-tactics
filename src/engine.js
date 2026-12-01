@@ -251,20 +251,21 @@ export function canProduceTanks(state, player = state.currentPlayer) {
 
 /**
  * BFS reachable cells within `maxAp` (defaults to state.ap).
- * Returns a Map keyed by `${r},${c}` -> { r, c, steps, cost }.
- * Includes the unit's starting cell with steps=0, cost=0 when `includeSelf=true`.
+ * Returns a Map keyed by `${r},${c}` -> { r, c, steps, cost, path }.
+ * `path` is the ordered array of cells from the unit's start (inclusive) to `(r, c)`.
  */
 export function getReachableMap(state, unit, maxAp = state.ap, includeSelf = false) {
   const stats = UNIT_STATS[unit.type];
   const map = new Map();
+  const startPath = [{ r: unit.r, c: unit.c }];
   if (includeSelf) {
-    map.set(`${unit.r},${unit.c}`, { r: unit.r, c: unit.c, steps: 0, cost: 0 });
+    map.set(`${unit.r},${unit.c}`, { r: unit.r, c: unit.c, steps: 0, cost: 0, path: startPath });
   }
   const maxSteps = Math.floor(maxAp / stats.moveCost);
   if (maxSteps <= 0) return map;
 
   const visited = new Set([`${unit.r},${unit.c}`]);
-  const queue = [{ r: unit.r, c: unit.c, steps: 0 }];
+  const queue = [{ r: unit.r, c: unit.c, steps: 0, path: startPath }];
 
   while (queue.length > 0) {
     const cur = queue.shift();
@@ -281,8 +282,9 @@ export function getReachableMap(state, unit, maxAp = state.ap, includeSelf = fal
       visited.add(key);
       const nextSteps = cur.steps + 1;
       const cost = nextSteps * stats.moveCost;
-      map.set(key, { r: nr, c: nc, steps: nextSteps, cost });
-      queue.push({ r: nr, c: nc, steps: nextSteps });
+      const nextPath = [...cur.path, { r: nr, c: nc }];
+      map.set(key, { r: nr, c: nc, steps: nextSteps, cost, path: nextPath });
+      queue.push({ r: nr, c: nc, steps: nextSteps, path: nextPath });
     }
   }
   return map;
@@ -445,7 +447,7 @@ export function planWalkAndAct(state, unit, action, targetR, targetC) {
       const actionCost = getWallActionCost(state, targetR, targetC, unit.owner, unit, sr, sc);
       const totalCost = node.cost + actionCost;
       if (totalCost <= state.ap && (!best || totalCost < best.totalCost)) {
-        best = { standR: sr, standC: sc, moveCost: node.cost, actionCost, totalCost };
+        best = { standR: sr, standC: sc, moveCost: node.cost, actionCost, totalCost, path: node.path };
       }
     }
     return best;
@@ -467,7 +469,7 @@ export function planWalkAndAct(state, unit, action, targetR, targetC) {
       const actionCost = getWallActionCost(state, targetR, targetC, unit.owner, unit, sr, sc);
       const totalCost = node.cost + actionCost;
       if (totalCost <= state.ap && (!best || totalCost < best.totalCost)) {
-        best = { standR: sr, standC: sc, moveCost: node.cost, actionCost, totalCost };
+        best = { standR: sr, standC: sc, moveCost: node.cost, actionCost, totalCost, path: node.path };
       }
     }
     return best;
@@ -482,7 +484,14 @@ export function planWalkAndAct(state, unit, action, targetR, targetC) {
       const targets = getUnitAttackTargetsFrom(state, unit, node.r, node.c, true);
       if (targets.some((t) => t.r === targetR && t.c === targetC)) {
         if (!best || totalCost < best.totalCost) {
-          best = { standR: node.r, standC: node.c, moveCost: node.cost, actionCost: stats.attackCost, totalCost };
+          best = {
+            standR: node.r,
+            standC: node.c,
+            moveCost: node.cost,
+            actionCost: stats.attackCost,
+            totalCost,
+            path: node.path,
+          };
         }
       }
     }
@@ -656,7 +665,7 @@ export function moveUnit(state, unitId, targetR, targetC) {
     cost: valid.cost,
   });
   finishTurnOrContinue(state);
-  return { ok: true, cost: valid.cost };
+  return { ok: true, cost: valid.cost, path: valid.path, unitType: unit.type, owner: unit.owner };
 }
 
 export function buildWall(state, unitId, targetR, targetC) {
@@ -725,6 +734,7 @@ export function attackTarget(state, unitId, targetR, targetC, isVolley = false) 
   const totalDmg = stats.attack * count;
   state.ap -= stats.attackCost;
 
+  let destroyedType = null;
   if (valid.kind === 'unit') {
     const targetUnit = getUnitAt(state, targetR, targetC);
     targetUnit.hp -= totalDmg;
@@ -738,6 +748,7 @@ export function attackTarget(state, unitId, targetR, targetC, isVolley = false) 
       cost: stats.attackCost,
     });
     if (targetUnit.hp <= 0) {
+      destroyedType = targetUnit.type;
       state.units = state.units.filter((u) => u.id !== targetUnit.id);
       addLog(state, 'logUnitDestroyed', {
         targetType: targetUnit.type,
@@ -760,12 +771,20 @@ export function attackTarget(state, unitId, targetR, targetC, isVolley = false) 
       state.winReason = 'hq';
       state.phase = 'GAME_OVER';
       addLog(state, 'logVictory', { player });
-      return { ok: true, kind: 'hq', dmg: totalDmg, winner: player };
+      return { ok: true, kind: 'hq', dmg: totalDmg, winner: player, attackerType: unit.type };
     }
   }
 
   finishTurnOrContinue(state);
-  return { ok: true, kind: valid.kind, dmg: totalDmg, count };
+  return {
+    ok: true,
+    kind: valid.kind,
+    dmg: totalDmg,
+    count,
+    attackerType: unit.type,
+    destroyedType,
+    winner: state.winner,
+  };
 }
 
 /**
@@ -779,6 +798,8 @@ export function walkAndAct(state, unitId, action, targetR, targetC, isVolley = f
 
   const plan = planWalkAndAct(state, unit, action, targetR, targetC);
   if (!plan) return { ok: false, error: 'Impossible' };
+
+  const movedPath = plan.moveCost > 0 ? plan.path : null;
 
   // Move first if needed (without ending turn in between, since we guaranteed totalCost <= ap)
   if (plan.moveCost > 0) {
@@ -794,19 +815,22 @@ export function walkAndAct(state, unitId, action, targetR, targetC, isVolley = f
     });
   }
 
+  let res;
   if (action === 'build') {
-    return buildWall(state, unitId, targetR, targetC);
-  }
-  if (action === 'destroy') {
+    res = buildWall(state, unitId, targetR, targetC);
+  } else if (action === 'destroy') {
     if (unit.type === 'tank') {
-      return attackTarget(state, unitId, targetR, targetC, false);
+      res = attackTarget(state, unitId, targetR, targetC, false);
+    } else {
+      res = destroyWall(state, unitId, targetR, targetC);
     }
-    return destroyWall(state, unitId, targetR, targetC);
+  } else if (action === 'attack') {
+    res = attackTarget(state, unitId, targetR, targetC, isVolley);
+  } else {
+    return { ok: false, error: 'Unknown action' };
   }
-  if (action === 'attack') {
-    return attackTarget(state, unitId, targetR, targetC, isVolley);
-  }
-  return { ok: false, error: 'Unknown action' };
+
+  return { ...res, path: movedPath, unitType: unit.type, owner: unit.owner };
 }
 
 export function getPlayerSummary(state, player) {

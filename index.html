@@ -3,21 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wall Tactics · 围墙战棋</title>
-  <link rel="stylesheet" href="./style.css" />
+  <title>Wall Tactics 1.1 · 围墙战棋</title>
+  <link rel="stylesheet" href="./style.css?v=1.1.1" />
 </head>
 <body>
   <div class="viewport-shell">
     <div class="game-frame">
       <!-- Left: 9/16 Game Board Area -->
       <section class="board-pane">
+        <!-- Top AP Status Bar above board -->
+        <div class="board-top-bar" id="board-top-bar">
+          <div class="top-turn-indicator">
+            <span class="player-dot p1" id="top-player-dot"></span>
+            <span class="top-player-label" id="top-player-label">蓝方 (P1)</span>
+          </div>
+          <div class="top-ap-cluster">
+            <span class="top-ap-title" id="ui-ap-label">行动点</span>
+            <div class="ap-pips" id="ui-ap-pips"></div>
+            <span class="top-ap-num" id="ui-ap-value">0</span>
+          </div>
+        </div>
+
         <div class="board-wrapper">
           <div class="coord-top" id="coord-top"></div>
           <div class="board-middle">
             <div class="coord-left" id="coord-left"></div>
-            <div class="board-grid" id="board-grid" role="grid" aria-label="11x11 Game Board"></div>
+            <div class="board-stage">
+              <div class="board-grid" id="board-grid" role="grid" aria-label="11x11 Game Board"></div>
+              <div class="move-anim-layer" id="move-anim-layer"></div>
+            </div>
           </div>
         </div>
+
+        <!-- Center Dice & Turn Overlay -->
+        <div class="dice-overlay hidden" id="dice-overlay">
+          <div class="dice-modal-card p1" id="dice-modal-card">
+            <div class="dice-turn-tag" id="dice-turn-tag">第 1 回合</div>
+            <div class="dice-turn-title" id="dice-turn-title">蓝方 (P1) 回合</div>
+            <button class="dice-big-btn" id="btn-roll" type="button" aria-label="Roll Dice">
+              <div class="dice-big-face" id="dice-box"></div>
+            </button>
+            <div class="dice-prompt-text" id="dice-prompt-text">点击骰子掷出本回合行动点</div>
+          </div>
+        </div>
+
         <div class="action-hint-bar hidden" id="action-hint-bar"></div>
       </section>
 
@@ -31,6 +60,7 @@
           </div>
           <div class="header-right">
             <span class="turn-pill" id="ui-turn-pill">第 1 回合</span>
+            <button class="btn btn-ghost btn-sm" id="btn-mute" type="button" title="Sound">🔊</button>
             <button class="btn btn-ghost btn-sm" id="btn-lang" type="button">日本語</button>
           </div>
         </header>
@@ -58,26 +88,21 @@
           </div>
         </div>
 
-        <!-- Dice & Production Panel -->
-        <div class="panel dice-panel">
-          <div class="dice-row">
-            <div class="dice-box" id="dice-box" aria-label="Dice"></div>
-            <div class="dice-controls">
-              <div class="ap-display">
-                <span class="ap-label" id="ui-ap-label">行动点</span>
-                <span class="ap-value" id="ui-ap-value">0</span>
-              </div>
-              <button class="btn btn-primary" id="btn-roll" type="button">掷骰子</button>
-              <button class="btn btn-warning hidden" id="btn-skip" type="button">跳过回合</button>
-            </div>
-          </div>
-          <div class="produce-row">
-            <button class="btn btn-tactical" id="btn-prod-soldier" type="button">
-              <span id="ui-prod-soldier-label">生产士兵 (4 AP)</span>
+        <!-- Enlarged Production Panel (replaces old dice area) -->
+        <div class="panel produce-panel">
+          <div class="produce-row-lg">
+            <button class="btn btn-produce-lg" id="btn-prod-soldier" type="button">
+              <span class="produce-btn-left">
+                <span class="produce-icon" id="icon-prod-soldier"></span>
+                <span class="produce-label" id="ui-prod-soldier-label">生产士兵 (4 AP)</span>
+              </span>
               <span class="badge" id="ui-prod-soldier-badge">0</span>
             </button>
-            <button class="btn btn-tactical" id="btn-prod-tank" type="button">
-              <span id="ui-prod-tank-label">生产坦克 (6 AP)</span>
+            <button class="btn btn-produce-lg" id="btn-prod-tank" type="button">
+              <span class="produce-btn-left">
+                <span class="produce-icon" id="icon-prod-tank"></span>
+                <span class="produce-label" id="ui-prod-tank-label">生产坦克 (6 AP)</span>
+              </span>
               <span class="badge" id="ui-prod-tank-badge">0</span>
             </button>
           </div>
@@ -134,7 +159,6 @@
   <!-- Toast -->
   <div class="toast hidden" id="toast"></div>
 
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js?v=1.1.1"></script>
 </body>
 </html>
-
