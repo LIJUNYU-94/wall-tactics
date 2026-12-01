@@ -1,0 +1,5882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WALL TACTIC 1.2 · 围墙战棋</title>
+  <style>
+:root {
+  --bg-outer: #0f172a;
+  --bg-frame: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+  --border: #cbd5e1;
+  --border-light: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+
+  --p1: #2563eb;
+  --p1-dark: #1d4ed8;
+  --p1-light: #dbeafe;
+  --p1-wall: #3b82f6;
+
+  --p2: #dc2626;
+  --p2-dark: #b91c1c;
+  --p2-light: #fee2e2;
+  --p2-wall: #ef4444;
+
+  --neutral: #d97706;
+  --neutral-light: #fef3c7;
+
+  --hl-move: rgba(16, 185, 129, 0.28);
+  --hl-move-border: #10b981;
+  --hl-build: rgba(245, 158, 11, 0.28);
+  --hl-build-border: #f59e0b;
+  --hl-destroy: rgba(244, 63, 94, 0.30);
+  --hl-destroy-border: #f43f5e;
+  --hl-attack: rgba(239, 68, 68, 0.32);
+  --hl-attack-border: #ef4444;
+  --hl-volley: rgba(139, 92, 246, 0.34);
+  --hl-volley-border: #8b5cf6;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.viewport-shell {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+/* Strict 16:9 container: 9/16 board + 6/16 sidebar + 1/16 padding/gap */
+.game-frame {
+  width: min(calc(100vw - 24px), calc((100vh - 24px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: var(--bg-frame);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  display: grid;
+  grid-template-columns: 9fr 6fr;
+  gap: calc(100% / 32);
+  padding: calc(100% / 64);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ==================== BOARD PANE (9/16) ==================== */
+.board-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 0;
+  gap: 6px;
+}
+
+/* Top AP Status Bar above Board */
+.board-top-bar {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-light);
+  border-radius: 10px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  transition: border-color 0.2s ease;
+}
+
+.board-top-bar.p1 { border-color: rgba(37, 99, 235, 0.45); }
+.board-top-bar.p2 { border-color: rgba(220, 38, 38, 0.45); }
+
+.top-turn-indicator {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.top-player-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.top-ap-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top-ap-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ap-pips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ap-pip {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.ap-pip.active.p1 {
+  background: var(--p1);
+  box-shadow: 0 0 6px rgba(37, 99, 235, 0.4);
+}
+
+.ap-pip.active.p2 {
+  background: var(--p2);
+  box-shadow: 0 0 6px rgba(220, 38, 38, 0.4);
+}
+
+.top-ap-num {
+  min-width: 24px;
+  text-align: right;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--text-main);
+  line-height: 1;
+}
+
+.board-wrapper {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.coord-top {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  width: calc(100% - 20px);
+  margin-left: 20px;
+  margin-bottom: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.board-middle {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.coord-left {
+  width: 20px;
+  display: grid;
+  grid-template-rows: repeat(11, 1fr);
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.board-stage {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: calc(100% - 20px);
+}
+
+.board-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  grid-template-rows: repeat(11, 1fr);
+  background: #cbd5e1;
+  gap: 1.5px;
+  padding: 2px;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.move-anim-layer {
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.anim-unit-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / 11);
+  height: calc(100% / 11);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  transition: transform 95ms linear;
+}
+
+.cell {
+  position: relative;
+  background: #ffffff;
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, transform 0.1s ease, box-shadow 0.12s ease;
+  overflow: hidden;
+}
+
+.cell:hover { background: #f8fafc; }
+.cell.checker { background: #f8fafc; }
+.cell.checker:hover { background: #f1f5f9; }
+
+/* Base tiles */
+.cell.base-hq-1 {
+  background: #eff6ff;
+  box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.45);
+}
+
+.cell.base-hq-2 {
+  background: #fef2f2;
+  box-shadow: inset 0 0 0 2px rgba(220, 38, 38, 0.45);
+}
+
+.cell.base-neutral {
+  background: #fffbeb;
+  box-shadow: inset 0 0 0 2px rgba(217, 119, 6, 0.45);
+}
+
+.cell.facility-interior-1 { background: rgba(37, 99, 235, 0.10); }
+.cell.facility-interior-2 { background: rgba(220, 38, 38, 0.10); }
+
+/* Walls: Brick/Fortress SVG */
+.wall-svg-wrap {
+  width: 90%;
+  height: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 1.5px 1.5px rgba(15, 23, 42, 0.22));
+}
+
+.wall-svg-wrap svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Base Markers */
+.base-marker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.base-icon {
+  width: 56%;
+  height: 56%;
+  opacity: 0.85;
+}
+
+.base-hp-pips {
+  position: absolute;
+  bottom: 3px;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  gap: 2px;
+  height: 4px;
+}
+
+.base-hp-pip {
+  flex: 1;
+  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.15);
+}
+
+.base-hp-pip.filled.p1 { background: var(--p1); }
+.base-hp-pip.filled.p2 { background: var(--p2); }
+
+.facility-tag {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 0 3px;
+  border-radius: 3px;
+  color: #fff;
+  line-height: 1.3;
+  z-index: 3;
+}
+
+.facility-tag.p1 { background: var(--p1-dark); }
+.facility-tag.p2 { background: var(--p2-dark); }
+
+/* Units: Round Soldier Token & Tactical Tank Token */
+.unit-token {
+  position: relative;
+  z-index: 4;
+  width: 86%;
+  height: 86%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.unit-token.soldier {
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+}
+
+.unit-token.soldier.p1 {
+  background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8);
+  color: #ffffff;
+}
+
+.unit-token.soldier.p2 {
+  background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c);
+  color: #ffffff;
+}
+
+.unit-token.tank {
+  border-radius: 9px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+}
+
+.unit-token.tank.p1 {
+  background: linear-gradient(155deg, #3b82f6, #1e40af);
+  color: #ffffff;
+}
+
+.unit-token.tank.p2 {
+  background: linear-gradient(155deg, #ef4444, #991b1b);
+  color: #ffffff;
+}
+
+.unit-token.hidden-for-anim {
+  opacity: 0;
+}
+
+.unit-svg {
+  width: 72%;
+  height: 72%;
+  margin-bottom: 3px;
+}
+
+.unit-token.soldier .unit-svg {
+  width: 74%;
+  height: 74%;
+  margin-bottom: 2px;
+}
+
+.unit-hp-bar {
+  position: absolute;
+  bottom: 2px;
+  left: 12%;
+  right: 12%;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.42);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.unit-hp-fill {
+  height: 100%;
+  background: #4ade80;
+  transition: width 0.2s ease;
+}
+
+.unit-hp-fill.mid { background: #facc15; }
+.unit-hp-fill.low { background: #fb7185; }
+
+.unit-hp-num {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 2px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* Hit flash animation */
+@keyframes hitShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+.cell.hit-flash {
+  animation: hitShake 0.22s ease;
+}
+
+/* Selection & Highlights */
+.cell.selected {
+  box-shadow: inset 0 0 0 3px #0f172a;
+  z-index: 5;
+}
+
+.cell.hl-move::before,
+.cell.hl-build::before,
+.cell.hl-destroy::before,
+.cell.hl-attack::before,
+.cell.hl-volley::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: 3px;
+}
+
+.cell.hl-move::before {
+  background: var(--hl-move);
+  box-shadow: inset 0 0 0 2.5px var(--hl-move-border);
+}
+
+.cell.hl-build::before {
+  background: var(--hl-build);
+  box-shadow: inset 0 0 0 2.5px var(--hl-build-border);
+}
+
+.cell.hl-destroy::before {
+  background: var(--hl-destroy);
+  box-shadow: inset 0 0 0 2.5px var(--hl-destroy-border);
+}
+
+.cell.hl-attack::before {
+  background: var(--hl-attack);
+  box-shadow: inset 0 0 0 2.5px var(--hl-attack-border);
+}
+
+.cell.hl-volley::before {
+  background: var(--hl-volley);
+  box-shadow: inset 0 0 0 2.5px var(--hl-volley-border);
+}
+
+.cell-cost-tag {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 7;
+  background: #0f172a;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.action-hint-bar {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.88);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 13px;
+  border-radius: 999px;
+  z-index: 10;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+}
+
+/* ==================== CENTER DICE & TURN OVERLAY ==================== */
+.dice-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.24);
+  backdrop-filter: blur(2px);
+  border-radius: 10px;
+  z-index: 25;
+  animation: fadeInOverlay 0.18s ease;
+}
+
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.dice-modal-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid var(--p1);
+  border-radius: 18px;
+  padding: 20px 30px;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+  text-align: center;
+}
+
+.dice-modal-card.p1 { border-color: var(--p1); }
+.dice-modal-card.p2 { border-color: var(--p2); }
+
+.dice-turn-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: #f1f5f9;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.dice-turn-title {
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.dice-modal-card.p1 .dice-turn-title { color: var(--p1-dark); }
+.dice-modal-card.p2 .dice-turn-title { color: var(--p2-dark); }
+
+.dice-big-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 22px;
+  transition: transform 0.16s ease;
+}
+
+.dice-big-btn:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.dice-big-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.dice-big-btn:disabled {
+  cursor: default;
+}
+
+.dice-big-face {
+  width: 106px;
+  height: 106px;
+  background: #ffffff;
+  border: 3px solid #1e293b;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 0 #cbd5e1, 0 14px 28px rgba(15, 23, 42, 0.2);
+}
+
+.dice-big-face.rolling {
+  animation: diceBigRoll 0.22s infinite ease-in-out;
+}
+
+.dice-big-face.landed {
+  animation: diceLandPop 0.28s ease-out;
+}
+
+@keyframes diceBigRoll {
+  0% { transform: rotate(0deg) scale(1.08); }
+  25% { transform: rotate(-16deg) scale(1.18); }
+  50% { transform: rotate(4deg) scale(1.04); }
+  75% { transform: rotate(16deg) scale(1.18); }
+  100% { transform: rotate(0deg) scale(1.08); }
+}
+
+@keyframes diceLandPop {
+  0% { transform: scale(1.28); }
+  60% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+.dice-prompt-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+  min-height: 18px;
+}
+
+.dice-prompt-text.warning {
+  color: #d97706;
+}
+
+/* ==================== SIDEBAR PANE (6/16) ==================== */
+.sidebar-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 2px;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--text-main);
+  line-height: 1.1;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.turn-pill {
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+/* Players Row */
+.players-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.player-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.player-card.p1.active {
+  border-color: var(--p1);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.player-card.p2.active {
+  border-color: var(--p2);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.player-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.player-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.player-dot.p1 { background: var(--p1); }
+.player-dot.p2 { background: var(--p2); }
+
+.player-name {
+  font-size: 12px;
+  font-weight: 800;
+  flex: 1;
+}
+
+.hq-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.hp-bar-track {
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.hp-bar-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.hp-bar-fill.p1 { background: var(--p1); }
+.hp-bar-fill.p2 { background: var(--p2); }
+
+.player-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.metric-chip {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* Panels */
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 9px 11px;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+/* Enlarged Production Panel */
+.produce-panel {
+  padding: 10px;
+}
+
+.produce-row-lg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-produce-lg {
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 12px 11px;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 #e2e8f0;
+}
+
+.btn-produce-lg:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #94a3b8;
+}
+
+.produce-btn-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.produce-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.produce-icon.p1 { background: var(--p1); }
+.produce-icon.p2 { background: var(--p2); }
+
+.produce-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.btn-produce-lg .badge {
+  background: #0f172a;
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* Selection Panel */
+.selection-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.selection-body {
+  font-size: 12px;
+  color: #334155;
+  line-height: 1.45;
+  min-height: 36px;
+}
+
+.sel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.sel-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.unit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* Log Panel */
+.log-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.log-list {
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 4px;
+  font-size: 11.5px;
+  line-height: 1.38;
+}
+
+.log-item {
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  border-left: 3px solid #94a3b8;
+  color: #334155;
+}
+
+.log-item.p1 { border-left-color: var(--p1); }
+.log-item.p2 { border-left-color: var(--p2); }
+.log-item.system { border-left-color: var(--neutral); background: #fffbeb; }
+
+/* Bottom Menu */
+.bottom-menu {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+
+/* Buttons */
+.btn {
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 7px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background-color 0.14s, transform 0.08s, opacity 0.14s;
+}
+
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-sm { font-size: 11px; padding: 5px 6px; }
+
+.btn-primary { background: #0f172a; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #1e293b; }
+
+.btn-secondary { background: #e2e8f0; color: #334155; }
+.btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+
+.btn-ghost { background: transparent; color: #334155; border: 1px solid var(--border); }
+.btn-ghost:hover:not(:disabled) { background: #e2e8f0; }
+
+.btn-danger-ghost { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.btn-danger-ghost:hover:not(:disabled) { background: #fee2e2; }
+
+.btn-action {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1.5px solid #cbd5e1;
+  font-size: 11.5px;
+  padding: 5px 9px;
+}
+
+.btn-action:hover:not(:disabled) { background: #e2e8f0; }
+.btn-action.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+.btn-action.volley { border-color: #8b5cf6; color: #6d28d9; background: #f5f3ff; }
+.btn-action.volley.active { background: #7c3aed; color: #fff; }
+
+/* Modals & Toast */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: 14px;
+  width: min(560px, 90vw);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.modal-header h2 { font-size: 16px; font-weight: 800; }
+
+.modal-content {
+  padding: 16px 20px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.modal-content h3 { font-size: 14px; font-weight: 800; color: var(--text-main); margin: 12px 0 6px; }
+.modal-content h3:first-child { margin-top: 0; }
+.modal-content ul { padding-left: 18px; }
+.modal-content li { margin-bottom: 4px; }
+.modal-content code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+.victory-card {
+  width: min(380px, 88vw);
+  padding: 28px 24px;
+  text-align: center;
+  gap: 10px;
+  align-items: center;
+}
+
+.victory-trophy { font-size: 46px; line-height: 1; }
+
+/* Mode Select Screen (fully opaque, no board bleed-through or blur) */
+.mode-screen {
+  background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+  backdrop-filter: none;
+  z-index: 70;
+}
+
+.mode-card {
+  width: min(480px, 92vw);
+}
+
+.mode-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.mode-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mode-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mode-choice-btn {
+  border: 2px solid var(--border-light);
+  background: var(--bg-subtle);
+  border-radius: 12px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.mode-choice-btn:hover {
+  border-color: #94a3b8;
+  background: #f1f5f9;
+}
+
+.mode-choice-btn.active {
+  border-color: var(--p1);
+  background: #eff6ff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.mode-choice-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.mode-choice-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.mode-choice-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.pve-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.option-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.option-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.segmented-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.seg-btn {
+  border: 1.5px solid var(--border);
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text-main);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.seg-btn strong {
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.seg-btn span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.seg-btn.active {
+  border-color: var(--p1);
+  background: #eff6ff;
+  color: var(--p1-dark);
+}
+
+.btn-start-match {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 14px;
+  border-radius: 9px;
+}
+
+.btn-watch-replay {
+  width: 100%;
+  padding: 9px 14px;
+  font-size: 12.5px;
+  border-radius: 9px;
+}
+
+.victory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+/* Replay Control Bar */
+.replay-bar {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.replay-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.replay-slider {
+  flex: 1;
+  accent-color: var(--p1);
+  cursor: pointer;
+}
+
+.replay-step-text {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  min-width: 56px;
+  text-align: center;
+}
+
+/* Replay Library & Save Modals */
+#replay-list-modal,
+#save-replay-modal {
+  z-index: 80;
+}
+
+.replay-list-card {
+  width: min(560px, 92vw);
+}
+
+.replay-list-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.replay-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+.replay-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.replay-empty-msg {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+}
+
+.replay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 9px;
+}
+
+.replay-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.replay-row-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.replay-row-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.replay-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.save-replay-card {
+  width: min(420px, 90vw);
+}
+
+.save-replay-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.replay-name-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-main);
+  outline: none;
+}
+
+.replay-name-input:focus {
+  border-color: var(--p1);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+  z-index: 60;
+}
+
+.hidden { display: none !important; }
+
+  </style>
+</head>
+<body>
+  <div class="viewport-shell">
+    <div class="game-frame">
+      <!-- Left: 9/16 Game Board Area -->
+      <section class="board-pane">
+        <!-- Top AP Status Bar above board -->
+        <div class="board-top-bar" id="board-top-bar">
+          <div class="top-turn-indicator">
+            <span class="player-dot p1" id="top-player-dot"></span>
+            <span class="top-player-label" id="top-player-label">蓝方 (P1)</span>
+          </div>
+          <div class="top-ap-cluster">
+            <span class="top-ap-title" id="ui-ap-label">行动点</span>
+            <div class="ap-pips" id="ui-ap-pips"></div>
+            <span class="top-ap-num" id="ui-ap-value">0</span>
+          </div>
+        </div>
+
+        <div class="board-wrapper">
+          <div class="coord-top" id="coord-top"></div>
+          <div class="board-middle">
+            <div class="coord-left" id="coord-left"></div>
+            <div class="board-stage">
+              <div class="board-grid" id="board-grid" role="grid" aria-label="11x11 Game Board"></div>
+              <div class="move-anim-layer" id="move-anim-layer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Dice & Turn Overlay -->
+        <div class="dice-overlay hidden" id="dice-overlay">
+          <div class="dice-modal-card p1" id="dice-modal-card">
+            <div class="dice-turn-tag" id="dice-turn-tag">第 1 回合</div>
+            <div class="dice-turn-title" id="dice-turn-title">蓝方 (P1) 回合</div>
+            <button class="dice-big-btn" id="btn-roll" type="button" aria-label="Roll Dice">
+              <div class="dice-big-face" id="dice-box"></div>
+            </button>
+            <div class="dice-prompt-text" id="dice-prompt-text">点击骰子掷出本回合行动点</div>
+          </div>
+        </div>
+
+        <div class="action-hint-bar hidden" id="action-hint-bar"></div>
+
+        <!-- Replay Playback Control Bar -->
+        <div class="replay-bar hidden" id="replay-bar">
+          <div class="replay-btns">
+            <button class="btn btn-secondary btn-sm" id="btn-rep-start" type="button" title="Start">⏮</button>
+            <button class="btn btn-secondary btn-sm" id="btn-rep-prev" type="button" title="Prev">◀</button>
+            <button class="btn btn-primary btn-sm" id="btn-rep-play" type="button">▶</button>
+            <button class="btn btn-secondary btn-sm" id="btn-rep-next" type="button" title="Next">▶|</button>
+            <button class="btn btn-ghost btn-sm" id="btn-rep-speed" type="button">1x</button>
+          </div>
+          <input type="range" class="replay-slider" id="replay-slider" min="0" max="0" value="0" />
+          <span class="replay-step-text" id="replay-step-text">0 / 0</span>
+          <button class="btn btn-danger-ghost btn-sm" id="btn-rep-exit" type="button">退出回放</button>
+        </div>
+      </section>
+
+      <!-- Right: 6/16 Info & Control Sidebar -->
+      <aside class="sidebar-pane">
+        <!-- Header -->
+        <header class="sidebar-header">
+          <div class="brand">
+            <div class="brand-title" id="ui-title">WALL TACTICS</div>
+            <div class="brand-sub" id="ui-subtitle">围墙战棋 · 本地双人热座版</div>
+          </div>
+          <div class="header-right">
+            <span class="turn-pill" id="ui-turn-pill">第 1 回合</span>
+            <button class="btn btn-ghost btn-sm" id="btn-export-replay" type="button" title="Export Replay">🎬</button>
+            <button class="btn btn-ghost btn-sm" id="btn-mute" type="button" title="Sound">🔊</button>
+            <button class="btn btn-ghost btn-sm" id="btn-lang" type="button">日本語</button>
+          </div>
+        </header>
+
+        <!-- Player Scoreboard -->
+        <div class="players-row">
+          <div class="player-card p1" id="card-p1">
+            <div class="player-card-head">
+              <span class="player-dot p1"></span>
+              <span class="player-name" id="p1-name">蓝方 (P1)</span>
+              <span class="hq-badge" id="p1-hq-hp">HP 5/5</span>
+            </div>
+            <div class="hp-bar-track"><div class="hp-bar-fill p1" id="p1-hq-bar"></div></div>
+            <div class="player-metrics" id="p1-metrics"></div>
+          </div>
+
+          <div class="player-card p2" id="card-p2">
+            <div class="player-card-head">
+              <span class="player-dot p2"></span>
+              <span class="player-name" id="p2-name">红方 (P2)</span>
+              <span class="hq-badge" id="p2-hq-hp">HP 5/5</span>
+            </div>
+            <div class="hp-bar-track"><div class="hp-bar-fill p2" id="p2-hq-bar"></div></div>
+            <div class="player-metrics" id="p2-metrics"></div>
+          </div>
+        </div>
+
+        <!-- Enlarged Production Panel (replaces old dice area) -->
+        <div class="panel produce-panel">
+          <div class="produce-row-lg">
+            <button class="btn btn-produce-lg" id="btn-prod-soldier" type="button">
+              <span class="produce-btn-left">
+                <span class="produce-icon" id="icon-prod-soldier"></span>
+                <span class="produce-label" id="ui-prod-soldier-label">生产士兵 (4 AP)</span>
+              </span>
+              <span class="badge" id="ui-prod-soldier-badge">0</span>
+            </button>
+            <button class="btn btn-produce-lg" id="btn-prod-tank" type="button">
+              <span class="produce-btn-left">
+                <span class="produce-icon" id="icon-prod-tank"></span>
+                <span class="produce-label" id="ui-prod-tank-label">生产坦克 (6 AP)</span>
+              </span>
+              <span class="badge" id="ui-prod-tank-badge">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selection & Unit Action Panel -->
+        <div class="panel selection-panel">
+          <div class="panel-title" id="ui-selection-title">选中详情</div>
+          <div class="selection-body" id="selection-body"></div>
+          <div class="unit-actions" id="unit-actions"></div>
+        </div>
+
+        <!-- Battle Log -->
+        <div class="panel log-panel">
+          <div class="panel-title" id="ui-log-title">战况记录</div>
+          <ul class="log-list" id="log-list"></ul>
+        </div>
+
+        <!-- Bottom System Menu -->
+        <footer class="bottom-menu">
+          <button class="btn btn-secondary btn-sm" id="btn-save" type="button">存档</button>
+          <button class="btn btn-secondary btn-sm" id="btn-load" type="button">读档</button>
+          <button class="btn btn-secondary btn-sm" id="btn-export" type="button">导出</button>
+          <button class="btn btn-secondary btn-sm" id="btn-import" type="button">导入</button>
+          <button class="btn btn-secondary btn-sm" id="btn-rule" type="button">规则</button>
+          <button class="btn btn-danger-ghost btn-sm" id="btn-reset" type="button">重开</button>
+          <input type="file" id="import-file" accept=".json" class="hidden" />
+        </footer>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Mode Select Screen (opaque full-screen menu, hides board behind it) -->
+  <div class="modal-backdrop mode-screen" id="mode-modal">
+    <div class="modal-card mode-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="ui-mode-title">选择对战模式</h2>
+          <div class="mode-sub">WALL TACTICS 1.2</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-mode-lang" type="button">日本語</button>
+      </div>
+      <div class="mode-body">
+        <div class="mode-choice-grid">
+          <button class="mode-choice-btn active" id="choice-pvp" type="button">
+            <span class="mode-choice-icon">👥</span>
+            <span class="mode-choice-title" id="ui-mode-pvp">本地双人热座</span>
+            <span class="mode-choice-desc" id="ui-mode-pvp-desc">两人同屏轮流掷骰对战</span>
+          </button>
+          <button class="mode-choice-btn" id="choice-pve" type="button">
+            <span class="mode-choice-icon">🤖</span>
+            <span class="mode-choice-title" id="ui-mode-pve">人机对战 (vs AI)</span>
+            <span class="mode-choice-desc" id="ui-mode-pve-desc">单人挑战电脑战术 AI</span>
+          </button>
+        </div>
+
+        <div class="pve-options hidden" id="pve-options">
+          <div class="option-group">
+            <div class="option-label" id="ui-mode-diff-label">AI 难度</div>
+            <div class="segmented-row">
+              <button class="seg-btn" id="diff-easy" type="button">
+                <strong id="ui-diff-easy">简单 AI</strong>
+                <span id="ui-diff-easy-desc">随机速攻或扩张路线</span>
+              </button>
+              <button class="seg-btn active" id="diff-tactical" type="button">
+                <strong id="ui-diff-tactical">战术 AI</strong>
+                <span id="ui-diff-tactical-desc">洞察动向 · 抢据点 · 老本营改战车厂</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label" id="ui-mode-side-label">你的阵营</div>
+            <div class="segmented-row">
+              <button class="seg-btn active" id="side-blue" type="button">
+                <span class="player-dot p1"></span>
+                <strong id="ui-side-blue">蓝方（先手）</strong>
+              </button>
+              <button class="seg-btn" id="side-red" type="button">
+                <span class="player-dot p2"></span>
+                <strong id="ui-side-red">红方（后手）</strong>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-start-match" id="btn-start-match" type="button">开始对战</button>
+        <button class="btn btn-ghost btn-watch-replay" id="btn-watch-replay" type="button">🎬 观看录像</button>
+        <input type="file" id="replay-file-input" accept=".json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Replay List Modal -->
+  <div class="modal-backdrop hidden" id="replay-list-modal">
+    <div class="modal-card replay-list-card">
+      <div class="modal-header">
+        <h2 id="ui-replay-list-title">录像列表</h2>
+        <div class="header-right">
+          <button class="btn btn-ghost btn-sm" id="btn-replay-import" type="button">导入外部录像</button>
+          <button class="btn btn-ghost btn-sm" id="btn-close-replay-list" type="button">关闭</button>
+        </div>
+      </div>
+      <div class="modal-content replay-list-body">
+        <div class="replay-section-title" id="ui-replay-my-section">我的储存录像</div>
+        <div class="replay-items" id="replay-my-items"></div>
+        <div class="replay-section-title hidden" id="ui-replay-test-section">AI 实测录像</div>
+        <div class="replay-items" id="replay-test-items"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Replay Naming Modal -->
+  <div class="modal-backdrop hidden" id="save-replay-modal">
+    <div class="modal-card save-replay-card">
+      <div class="modal-header">
+        <h2 id="ui-save-replay-title">储存录像</h2>
+        <button class="btn btn-ghost btn-sm" id="btn-close-save-replay" type="button">关闭</button>
+      </div>
+      <div class="save-replay-body">
+        <label class="option-label" for="save-replay-input" id="ui-save-replay-label">录像名称</label>
+        <input type="text" class="replay-name-input" id="save-replay-input" maxlength="60" />
+        <button class="btn btn-primary btn-start-match" id="btn-confirm-save-replay" type="button">确认储存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop hidden" id="rules-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="ui-rules-title">游戏规则</h2>
+        <button class="btn btn-ghost btn-sm" id="btn-close-rules" type="button">关闭</button>
+      </div>
+      <div class="modal-content" id="ui-rules-content"></div>
+    </div>
+  </div>
+
+  <!-- Victory Overlay -->
+  <div class="modal-backdrop hidden" id="victory-modal">
+    <div class="modal-card victory-card">
+      <div class="victory-trophy">🏆</div>
+      <h2 id="ui-victory-title">获胜！</h2>
+      <p id="ui-victory-desc"></p>
+      <div class="victory-actions">
+        <button class="btn btn-secondary" id="btn-victory-replay" type="button">▶ 回放本局</button>
+        <button class="btn btn-secondary" id="btn-victory-export-replay" type="button">导出录像</button>
+        <button class="btn btn-primary" id="btn-play-again" type="button">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+(() => {
+  "use strict";
+  // ===== i18n.js =====
+// Bilingual dictionary (Simplified Chinese / Japanese) for Wall Tactics
+
+const TRANSLATIONS = {
+  zh: {
+    appTitle: 'WALL TACTICS',
+    appSubtitle: '围墙战棋 · 本地双人热座版',
+    appSubtitlePveEasy: '围墙战棋 · 人机对战（简单 AI）',
+    appSubtitlePveTactical: '围墙战棋 · 人机对战（战术 AI）',
+    langSwitch: '日本語',
+    player1: '蓝方 (P1)',
+    player2: '红方 (P2)',
+    aiTagEasy: 'AI·简单',
+    aiTagTactical: 'AI·战术',
+    aiThinking: 'AI 思考中...',
+    modeTitle: '选择对战模式',
+    modePvp: '本地双人热座',
+    modePvpDesc: '两人同屏轮流掷骰对战',
+    modePve: '人机对战 (vs AI)',
+    modePveDesc: '单人挑战电脑战术 AI',
+    modeDifficulty: 'AI 难度',
+    diffEasy: '简单 AI',
+    diffEasyDesc: '随机速攻或扩张路线',
+    diffTactical: '战术 AI',
+    diffTacticalDesc: '洞察动向 · 抢据点 · 老本营改战车厂',
+    modeSide: '你的阵营',
+    sideBlue: '蓝方（先手）',
+    sideRed: '红方（后手）',
+    btnStartMatch: '开始对战',
+    btnWatchReplay: '🎬 观看录像',
+    btnReplayMatch: '▶ 回放本局',
+    btnExportReplay: '储存录像',
+    replayModeSub: '录像回放模式',
+    replayExit: '退出回放',
+    replayExported: '已储存到录像列表！',
+    replayInvalid: '录像文件格式无效。',
+    replayEmpty: '当前对局还没有操作记录。',
+    replayListTitle: '录像列表',
+    replayMySection: '我的储存录像',
+    replayTestSection: 'AI 实测录像',
+    replayNoSaved: '暂无已储存的录像，对局中或结束后点击「储存录像」即可保存。',
+    replayBtnPlay: '播放',
+    replayBtnImport: '导入外部录像',
+    replaySaveTitle: '储存录像',
+    replaySaveLabel: '录像名称（可自定义或使用默认名称）',
+    replaySaveConfirm: '确认储存',
+    replayDeleteConfirm: '确定删除这条录像吗？',
+    btnMode: '模式',
+    turn: '第 {n} 回合',
+    currentTurn: '当前回合',
+    ap: '行动点',
+    dicePrompt: '点击骰子掷出本回合行动点',
+    turnBanner: '{player} 回合',
+    rollDice: '掷骰子',
+    rolling: '掷骰中...',
+    rollResult: '掷出 {roll} 点！',
+    skipTurn: '无可执行行动 · 结束回合',
+    noActionBanner: '掷出 {roll} 点，无可执行行动，即将切换回合...',
+    victoryTitle: '{player} 获胜！',
+    victoryDesc: '成功摧毁了敌方大本营！',
+    victoryDescEliminated: '敌方已无单位且无可用生产设施！',
+    playAgain: '再来一局',
+
+    // Stats & panels
+    hqHp: '大本营 HP',
+    soldiers: '士兵',
+    tanks: '坦克',
+    walls: '围墙',
+    facilities: '生产设施',
+    barracks: '兵营',
+    tankFactory: '战车厂',
+    ready: '就绪',
+    occupied: '占用中',
+    produceSoldier: '生产士兵 (4 AP)',
+    produceTank: '生产坦克 (6 AP)',
+    produceCount: '将同时生产 {n} 个',
+
+    // Selection info
+    selectionTitle: '选中详情',
+    emptySelection: '点击棋盘上的单位、据点或格子查看详情与操作。',
+    coord: '坐标 ({x}, {y})',
+    cellEmpty: '空地',
+    cellWall: '{owner} 围墙',
+    cellHq: '{owner} 大本营',
+    cellNeutral: '中立据点',
+    unitSoldier: '{owner} 士兵',
+    unitTank: '{owner} 坦克',
+    hpLabel: '生命值',
+    atkLabel: '攻击力',
+    rangeLabel: '射程',
+    rangeSoldier: '上下左右 1 格',
+    rangeTank: '直线 2 格（不可隔墙）',
+    facilityStatusBarracks: '已围成 {owner} 兵营',
+    facilityStatusFactory: '已围成 {owner} 战车厂',
+    facilityStatusNone: '未封闭（需用墙围住）',
+
+    // Action menu
+    actionMove: '移动',
+    actionBuildWall: '建墙',
+    actionDestroyWall: '拆墙',
+    actionAttack: '攻击',
+    actionVolley: '一齐攻击',
+    actionCancel: '取消',
+    costAp: '{cost} AP',
+    volleyInfo: '{count} 单位合击 · 伤害 {dmg}',
+    hintSelectTarget: '已锁定【{mode}】模式，可连续点击执行（右键或 ESC 退出）',
+    hintSmartDefault: '智能操作：点空地=移动 · 点自己=建墙 · 点敌军=攻击 · 点墙=拆墙',
+    errImpossibleMove: '无法移动到该格（超出行动点或路径受阻）',
+    errImpossibleBuild: '无法在此建墙（行动点不足、路径受阻或墙数不满足）',
+    errImpossibleDestroy: '无法拆除该墙（行动点不足、路径受阻或墙数不占优）',
+    errImpossibleAttack: '无法攻击该目标（行动点不足或无法到达射程内）',
+    errImpossibleVolley: '无法对该目标发动一齐攻击（需至少 2 名同兵种在射程内）',
+
+    // Bottom menu
+    btnSave: '存档',
+    btnLoad: '读档',
+    btnRule: '规则',
+    btnReset: '重开',
+    saveSuccess: '已保存到本地存档！',
+    loadSuccess: '已读取本地存档！',
+    loadEmpty: '暂无本地存档。',
+    confirmReset: '确定要重新开始一局吗？当前进度将丢失。',
+    exportJson: '导出存档',
+    importJson: '导入存档',
+    importFail: '存档文件格式无效。',
+
+    // Battle log
+    logTitle: '战况记录',
+    logGameStart: '对战开始！双方初始大本营自带封闭兵营，先掷出 4 点即可造兵。',
+    logRoll: '{player} 掷出了 {roll} 点。',
+    logSkip: '{player} 掷出 {roll} 点，无合法行动，自动跳过回合。',
+    logAutoEnd: '{player} 剩余 {ap} 点但无合法行动，回合结束。',
+    logProduceSoldier: '{player} 消耗 4 AP，在 {count} 座兵营同时生产了士兵！',
+    logProduceTank: '{player} 消耗 6 AP，在 {count} 座战车厂同时生产了坦克！',
+    logMove: '{player} 的{unit}移动到 ({x},{y})（-{cost} AP）。',
+    logBuildWall: '{player} 在 ({x},{y}) 建造了围墙（-{cost} AP）。',
+    logDestroyWall: '{player} 拆除了 ({x},{y}) 的围墙（-{cost} AP）。',
+    logAttackUnit: '{player} 攻击了 ({x},{y}) 的敌方{target}，造成 {dmg} 点伤害（-{cost} AP）。',
+    logVolleyUnit: '{player} 发动 {count} 单位一齐攻击！对 ({x},{y}) 造成 {dmg} 点伤害（-{cost} AP）。',
+    logUnitDestroyed: '({x},{y}) 的{target}被消灭了！',
+    logAttackHq: '{player} 攻击了敌方大本营，造成 {dmg} 点伤害（剩余 HP {hp}，-{cost} AP）。',
+    logVolleyHq: '{player} 发动 {count} 单位一齐攻击敌方大本营！造成 {dmg} 点伤害（剩余 HP {hp}，-{cost} AP）。',
+    logTankBreakWall: '{player} 的坦克一炮轰碎了 ({x},{y}) 的围墙（-3 AP）。',
+    logVictory: '{player} 摧毁了敌方大本营，获得胜利！',
+    logVictoryEliminated: '{loser} 已无任何单位且无可用兵营/战车厂，{player} 获胜！',
+
+    // Rules modal
+    rulesTitle: '游戏规则 · Wall Tactics',
+    rulesClose: '关闭',
+    rulesHtml: `
+      <h3>1. 胜负与开局</h3>
+      <ul>
+        <li>11×11 棋盘，2 人回合制对战，目标是将对方<strong>大本营（5 HP）</strong>打至 0 血；若某方既无单位又无可用生产设施则直接判负。</li>
+        <li>双方大本营位于 <code>(3,3)</code> 与 <code>(9,9)</code>，开局自带一圈 8 格己方围墙（初始兵营），无初始士兵。</li>
+        <li>中立据点位于 <code>(6,6)</code>、<code>(3,9)</code>、<code>(9,3)</code>，本身无血量，谁用墙围成设施即可使用。</li>
+      </ul>
+      <h3>2. 行动点（AP）</h3>
+      <ul>
+        <li>每回合掷 1~6 骰子获得行动点，<strong>不结转</strong>至下回合。</li>
+        <li>只要还有合法行动就必须尽量用完；若无任何合法行动则自动结束回合。</li>
+        <li>行动点足够时，同一单位单回合内可多次移动或攻击。</li>
+      </ul>
+      <h3>3. 围墙建筑与生产（仅限大本营与中立据点）</h3>
+      <ul>
+        <li><strong>兵营</strong>：用 8 个己方墙围住据点（3×3 外圈，中间空 1 格），消耗 <strong>4 AP</strong> 生产士兵。</li>
+        <li><strong>战车厂</strong>：用 10 个己方墙围住据点及相邻 1 格（中间空 2 格且均为空），既可花 <strong>6 AP</strong> 生产坦克，也可花 <strong>4 AP</strong> 生产士兵（产出在据点格）。</li>
+        <li><strong>开门出兵</strong>：造出的单位被墙围住，必须拆墙开门走出，再补齐围墙才能再次生产。</li>
+        <li><strong>批量生产</strong>：拥有多个空闲封闭兵营（或战车厂）时，花<strong>一次</strong>点数即可同时在所有对应设施各产 1 个。</li>
+      </ul>
+      <h3>4. 建墙与拆墙（仅士兵，目标在上下左右 4 格）</h3>
+      <ul>
+        <li><strong>建墙</strong>：以<strong>目标格</strong>为中心算周围 8 格，需满足 <code>己方墙 ≥ 敌方墙</code>（据点格上不可建墙）。</li>
+        <li><strong>拆墙</strong>：以<strong>士兵自身</strong>为中心算周围 8 格，需满足 <code>己方墙 &gt; 敌方墙</code>（拆自家墙开门同此规则）。</li>
+        <li><strong>协同减免</strong>：基础 3 AP；目标格上下左右 4 格内有 2 名己方士兵减为 2 AP，3 名及以上减为 1 AP。</li>
+      </ul>
+      <h3>5. 单位与一齐攻击</h3>
+      <ul>
+        <li><strong>士兵</strong>：5 HP / 1 攻 / 上下左右 1 格射程 / 移动 1 AP / 攻击 1 AP。</li>
+        <li><strong>坦克</strong>：10 HP / 5 攻 / 上下左右直线 2 格射程（不可隔墙或单位）/ 移动 2 AP / 攻击 3 AP（可一炮炸毁任意墙）。</li>
+        <li><strong>大本营保护</strong>：大本营上站有士兵或坦克时，大本营不会扣血，受到的攻击由上面的单位优先承受（清空后才可攻击大本营）。</li>
+        <li><strong>一齐攻击</strong>：多名同兵种单位（全士兵或全坦克）集火同一目标，只需支付<strong>一次</strong>攻击 AP，各自造成一次伤害。</li>
+      </ul>
+    `,
+  },
+
+  ja: {
+    appTitle: 'WALL TACTICS',
+    appSubtitle: 'ウォールタクティクス · ローカル2人対戦',
+    appSubtitlePveEasy: 'ウォールタクティクス · AI対戦（イージー）',
+    appSubtitlePveTactical: 'ウォールタクティクス · AI対戦（戦術AI）',
+    langSwitch: '中文',
+    player1: 'ブルー (P1)',
+    player2: 'レッド (P2)',
+    aiTagEasy: 'AI·初級',
+    aiTagTactical: 'AI·戦術',
+    aiThinking: 'AI 思考中...',
+    modeTitle: 'ゲームモード選択',
+    modePvp: 'ローカル2人対戦',
+    modePvpDesc: '1台の画面で交互にプレイ',
+    modePve: 'AI対戦 (vs CPU)',
+    modePveDesc: 'コンピューターAIと1人対戦',
+    modeDifficulty: 'AI 難易度',
+    diffEasy: '初級 AI',
+    diffEasyDesc: '速攻または拡張をランダム選択',
+    diffTactical: '戦術 AI',
+    diffTacticalDesc: '動向予測・拠点争奪・本拠地戦車工場化',
+    modeSide: 'プレイヤー陣営',
+    sideBlue: 'ブルー（先攻）',
+    sideRed: 'レッド（後攻）',
+    btnStartMatch: 'ゲーム開始',
+    btnWatchReplay: '🎬 リプレイを見る',
+    btnReplayMatch: '▶ この対戦をリプレイ',
+    btnExportReplay: 'リプレイ保存',
+    replayModeSub: 'リプレイ再生モード',
+    replayExit: '再生終了',
+    replayExported: 'リプレイ一覧に保存しました！',
+    replayInvalid: 'リプレイファイルの形式が正しくありません。',
+    replayEmpty: 'まだ記録された操作がありません。',
+    replayListTitle: 'リプレイ一覧',
+    replayMySection: '保存済みリプレイ',
+    replayTestSection: 'AI テスト対戦リプレイ',
+    replayNoSaved: '保存済みのリプレイはありません。対戦中または終了後に保存できます。',
+    replayBtnPlay: '再生',
+    replayBtnImport: '外部ファイルを読み込む',
+    replaySaveTitle: 'リプレイを保存',
+    replaySaveLabel: 'リプレイ名（変更可・デフォルト名あり）',
+    replaySaveConfirm: '保存する',
+    replayDeleteConfirm: 'このリプレイを削除しますか？',
+    btnMode: 'モード',
+    turn: 'ターン {n}',
+    currentTurn: '現在の手番',
+    ap: '行動力',
+    dicePrompt: 'ダイスをクリックして行動力を決定',
+    turnBanner: '{player} のターン',
+    rollDice: 'ダイスを振る',
+    rolling: '回転中...',
+    rollResult: '出目 {roll}！',
+    skipTurn: '行動不可 · ターン終了',
+    noActionBanner: '出目 {roll}：行動不可のため相手ターンへ...',
+    victoryTitle: '{player} の勝利！',
+    victoryDesc: '敵の本拠地を破壊しました！',
+    victoryDescEliminated: '敵のユニットと稼働可能な生産施設がすべて失われました！',
+    playAgain: 'もう一度遊ぶ',
+
+    // Stats & panels
+    hqHp: '本拠地 HP',
+    soldiers: '兵士',
+    tanks: '戦車',
+    walls: '壁',
+    facilities: '生産施設',
+    barracks: '兵営',
+    tankFactory: '戦車工場',
+    ready: '稼働可',
+    occupied: '使用中',
+    produceSoldier: '兵士を生産 (4 AP)',
+    produceTank: '戦車を生産 (6 AP)',
+    produceCount: '同時に {n} 体生産',
+
+    // Selection info
+    selectionTitle: '選択中の情報',
+    emptySelection: 'マップ上のユニット・拠点・マスをクリックして詳細と操作を表示します。',
+    coord: '座標 ({x}, {y})',
+    cellEmpty: '空きマス',
+    cellWall: '{owner} の壁',
+    cellHq: '{owner} の本拠地',
+    cellNeutral: '中立拠点',
+    unitSoldier: '{owner} の兵士',
+    unitTank: '{owner} の戦車',
+    hpLabel: 'HP',
+    atkLabel: '攻撃力',
+    rangeLabel: '射程',
+    rangeSoldier: '上下左右 1 マス',
+    rangeTank: '直線 2 マス（壁・ユニット越し不可）',
+    facilityStatusBarracks: '{owner} の兵営として稼働中',
+    facilityStatusFactory: '{owner} の戦車工場として稼働中',
+    facilityStatusNone: '未完成（壁で囲むと稼働）',
+
+    // Action menu
+    actionMove: '移動',
+    actionBuildWall: '壁を建てる',
+    actionDestroyWall: '壁を壊す',
+    actionAttack: '攻撃',
+    actionVolley: '一斉攻撃',
+    actionCancel: 'キャンセル',
+    costAp: '{cost} AP',
+    volleyInfo: '{count} 体で一斉攻撃 · 威力 {dmg}',
+    hintSelectTarget: '【{mode}】モード中：連続クリックで実行可（右クリック / ESCで解除）',
+    hintSmartDefault: 'スマート操作：空きマス=移動・自分=建設・敵=攻撃・壁=破壊',
+    errImpossibleMove: 'そこへ移動できません（行動力不足または経路が塞がっています）',
+    errImpossibleBuild: 'そこに壁を建てられません（行動力不足または壁数条件を満たしません）',
+    errImpossibleDestroy: 'その壁を破壊できません（行動力不足または壁数優位を満たしません）',
+    errImpossibleAttack: 'その対象を攻撃できません（行動力不足または射程外）',
+    errImpossibleVolley: '一斉攻撃できません（同兵種2体以上が射程内に必要）',
+
+    // Bottom menu
+    btnSave: 'セーブ',
+    btnLoad: 'ロード',
+    btnRule: 'ルール',
+    btnReset: 'リセット',
+    saveSuccess: 'ローカルにセーブしました！',
+    loadSuccess: 'セーブデータをロードしました！',
+    loadEmpty: 'セーブデータがありません。',
+    confirmReset: '最初からやり直しますか？現在の進行は失われます。',
+    exportJson: '書き出し',
+    importJson: '読み込み',
+    importFail: 'セーブファイルの形式が正しくありません。',
+
+    // Battle log
+    logTitle: 'バトルログ',
+    logGameStart: '対戦開始！初期本拠地は壁で囲まれた兵営状態です。まず4以上で兵士を生産しましょう。',
+    logRoll: '{player} のダイス結果：{roll}。',
+    logSkip: '{player} は出目 {roll} で行動不可のためターンをスキップしました。',
+    logAutoEnd: '{player} は残り {ap} APで行動不可のためターン終了。',
+    logProduceSoldier: '{player} が 4 AP消費し、{count} 箇所の兵営から兵士を同時生産！',
+    logProduceTank: '{player} が 6 AP消費し、{count} 箇所の戦車工場から戦車を同時生産！',
+    logMove: '{player} の{unit}が ({x},{y}) へ移動（-{cost} AP）。',
+    logBuildWall: '{player} が ({x},{y}) に壁を建設（-{cost} AP）。',
+    logDestroyWall: '{player} が ({x},{y}) の壁を破壊（-{cost} AP）。',
+    logAttackUnit: '{player} が ({x},{y}) の敵{target}を攻撃、{dmg} ダメージ（-{cost} AP）。',
+    logVolleyUnit: '{player} が {count} 体で一斉攻撃！({x},{y}) に {dmg} ダメージ（-{cost} AP）。',
+    logUnitDestroyed: '({x},{y}) の{target}が撃破されました！',
+    logAttackHq: '{player} が敵本拠地を攻撃、{dmg} ダメージ（残り HP {hp}、-{cost} AP）。',
+    logVolleyHq: '{player} が {count} 体で敵本拠地へ一斉攻撃！{dmg} ダメージ（残り HP {hp}、-{cost} AP）。',
+    logTankBreakWall: '{player} の戦車が ({x},{y}) の壁を一撃で破壊（-3 AP）。',
+    logVictory: '{player} が敵本拠地を破壊し、勝利しました！',
+    logVictoryEliminated: '{loser} はユニットも稼働可能な施設もないため、{player} の勝利！',
+
+    // Rules modal
+    rulesTitle: 'ゲームルール · Wall Tactics',
+    rulesClose: '閉じる',
+    rulesHtml: `
+      <h3>1. 勝利条件と初期配置</h3>
+      <ul>
+        <li>11×11マスの2人ターン制対戦。敵の<strong>本拠地（HP 5）</strong>を0にするか、敵のユニットと稼働可能な生産施設をすべて失わせれば勝利。</li>
+        <li>本拠地は <code>(3,3)</code> と <code>(9,9)</code>。開始時は8枚の自軍の壁で囲まれた兵営状態で、初期ユニットはありません。</li>
+        <li>中立拠点は <code>(6,6)</code>、<code>(3,9)</code>、<code>(9,3)</code>。HPはなく、壁で囲んだプレイヤーが施設として利用できます。</li>
+      </ul>
+      <h3>2. 行動力（AP）</h3>
+      <ul>
+        <li>毎ターン1〜6のダイスを振って行動力を決定。<strong>次ターンへの持ち越し不可</strong>。</li>
+        <li>行動可能なユニットがある限り使い切る必要があります。行動不可の場合は自動スキップ。</li>
+        <li>行動力が許す限り、同一ユニットが1ターンに複数回移動・攻撃できます。</li>
+      </ul>
+      <h3>3. 壁による施設建設と生産（本拠地・中立拠点のみ）</h3>
+      <ul>
+        <li><strong>兵営</strong>：拠点を8枚の自軍の壁で囲む（3×3外周・中央1マス空き）→ <strong>4 AP</strong>で兵士を生産。</li>
+        <li><strong>戦車工場</strong>：拠点と隣接1マスを10枚の自軍の壁で囲む（内部2マスとも空き）→ <strong>6 AP</strong>で戦車、または<strong>4 AP</strong>で兵士を生産できます（拠点マスに出現）。</li>
+        <li><strong>壁を開けて出撃</strong>：生産されたユニットは壁を壊して外に出し、再び壁を閉じてから次の生産を行います。</li>
+        <li><strong>同時生産</strong>：稼働可能な兵営（または戦車工場）が複数ある場合、<strong>1回分のAP</strong>で全て同時に生産されます。</li>
+      </ul>
+      <h3>4. 壁の建設・破壊（兵士のみ・上下左右1マス）</h3>
+      <ul>
+        <li><strong>建設</strong>：<strong>対象マス</strong>の周囲8マスで <code>自軍の壁 ≥ 敵軍の壁</code> の時のみ建設可（拠点マス上は不可）。</li>
+        <li><strong>破壊</strong>：<strong>兵士自身</strong>の周囲8マスで <code>自軍の壁 &gt; 敵軍の壁</code> の時のみ破壊可（自軍の壁を開ける際も同条件）。</li>
+        <li><strong>軽減</strong>：基本3 AP。対象マスの上下左右4マスに自軍兵士が2体なら2 AP、3体以上なら1 AP。</li>
+      </ul>
+      <h3>5. ユニットと一斉攻撃</h3>
+      <ul>
+        <li><strong>兵士</strong>：HP 5 / 攻撃 1 / 射程 上下左右1 / 移動 1 AP / 攻撃 1 AP。</li>
+        <li><strong>戦車</strong>：HP 10 / 攻撃 5 / 射程 直線2（壁・ユニット越し不可）/ 移動 2 AP / 攻撃 3 AP（壁を一撃破壊）。</li>
+        <li><strong>本拠地の防衛</strong>：本拠地の上に兵士や戦車がいる場合、本拠地はダメージを受けず、上のユニットが優先してダメージを受けます。</li>
+        <li><strong>一斉攻撃</strong>：同じ兵種（兵士同士または戦車同士）で同一対象を集火する場合、<strong>1回分のAP</strong>で全員が攻撃できます。</li>
+      </ul>
+    `,
+  },
+};
+
+function createTranslator(lang = 'zh') {
+  return function t(key, params = {}) {
+    const dict = TRANSLATIONS[lang] || TRANSLATIONS.zh;
+    let str = dict[key] ?? TRANSLATIONS.zh[key] ?? key;
+    for (const [k, v] of Object.entries(params)) {
+      str = str.replaceAll(`{${k}}`, String(v));
+    }
+    return str;
+  };
+}
+
+
+  // ===== sound.js =====
+// Zero-dependency Web Audio API synthesizer for Wall Tactics 1.1
+// Produces crisp flat-tactical sound effects offline with no external audio files.
+
+let audioCtx = null;
+let muted = false;
+
+function getCtx() {
+  if (muted) return null;
+  if (typeof window === 'undefined') return null;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!audioCtx) {
+    audioCtx = new AudioCtx();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function isMuted() {
+  return muted;
+}
+
+function setMuted(val) {
+  muted = Boolean(val);
+}
+
+function toggleMute() {
+  muted = !muted;
+  return muted;
+}
+
+function createNoiseBuffer(ctx, durationSec) {
+  const sampleRate = ctx.sampleRate;
+  const length = Math.max(1, Math.floor(sampleRate * durationSec));
+  const buffer = ctx.createBuffer(1, length, sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  return buffer;
+}
+
+function playTone(ctx, { type = 'sine', freqStart, freqEnd = null, start = 0, duration = 0.15, gain = 0.18 }) {
+  const now = ctx.currentTime + start;
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freqStart, now);
+  if (freqEnd !== null) {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+  }
+  amp.gain.setValueAtTime(0.0001, now);
+  amp.gain.linearRampToValueAtTime(gain, now + 0.01);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  osc.connect(amp);
+  amp.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+function playNoise(ctx, { filterType = 'bandpass', freq = 1000, q = 1.5, start = 0, duration = 0.12, gain = 0.2 }) {
+  const now = ctx.currentTime + start;
+  const src = ctx.createBufferSource();
+  src.buffer = createNoiseBuffer(ctx, duration);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = filterType;
+  filter.frequency.setValueAtTime(freq, now);
+  filter.Q.setValueAtTime(q, now);
+
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, now);
+  amp.gain.linearRampToValueAtTime(gain, now + 0.008);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  src.connect(filter);
+  filter.connect(amp);
+  amp.connect(ctx.destination);
+  src.start(now);
+  src.stop(now + duration + 0.02);
+}
+
+// ==================== PUBLIC SFX ====================
+
+/** Crisp two-tone tactical chime when turns switch */
+function playTurnSwitch() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  playTone(ctx, { type: 'triangle', freqStart: 523.25, start: 0, duration: 0.11, gain: 0.14 });
+  playTone(ctx, { type: 'triangle', freqStart: 659.25, start: 0.08, duration: 0.16, gain: 0.16 });
+}
+
+/** Light click during dice tumble */
+function playDiceTick() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  playTone(ctx, { type: 'square', freqStart: 780, freqEnd: 320, start: 0, duration: 0.035, gain: 0.05 });
+}
+
+/** Soldier produced: bright snappy military call */
+function playSoldierProduce() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  playTone(ctx, { type: 'triangle', freqStart: 440, start: 0, duration: 0.09, gain: 0.15 });
+  playTone(ctx, { type: 'triangle', freqStart: 554.37, start: 0.07, duration: 0.09, gain: 0.15 });
+  playTone(ctx, { type: 'triangle', freqStart: 659.25, start: 0.14, duration: 0.16, gain: 0.18 });
+}
+
+/** Soldier attack: crisp tactical rifle pop */
+function playSoldierAttack() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  playNoise(ctx, { filterType: 'bandpass', freq: 1800, q: 1.2, start: 0, duration: 0.08, gain: 0.24 });
+  playTone(ctx, { type: 'sawtooth', freqStart: 320, freqEnd: 95, start: 0, duration: 0.07, gain: 0.12 });
+}
+
+/** Soldier destroyed: low descending fall */
+function playSoldierDeath() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  playTone(ctx, { type: 'sawtooth', freqStart: 280, freqEnd: 75, start: 0, duration: 0.24, gain: 0.16 });
+  playNoise(ctx, { filterType: 'lowpass', freq: 500, q: 1, start: 0.02, duration: 0.18, gain: 0.14 });
+}
+
+/** Tank produced: heavy engine start + metallic lock */
+function playTankProduce() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  playTone(ctx, { type: 'sawtooth', freqStart: 75, freqEnd: 155, start: 0, duration: 0.28, gain: 0.16 });
+  playTone(ctx, { type: 'square', freqStart: 150, freqEnd: 110, start: 0.18, duration: 0.14, gain: 0.12 });
+  playNoise(ctx, { filterType: 'bandpass', freq: 600, q: 2, start: 0.22, duration: 0.1, gain: 0.14 });
+}
+
+/** Tank movement: rhythmic low tread rumble */
+function playTankMove(steps = 1) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const dur = Math.min(0.42, 0.14 + steps * 0.07);
+  playTone(ctx, { type: 'sawtooth', freqStart: 68, freqEnd: 56, start: 0, duration: dur, gain: 0.12 });
+  playNoise(ctx, { filterType: 'lowpass', freq: 260, q: 1.5, start: 0, duration: dur, gain: 0.22 });
+}
+
+/** Tank attack: heavy cannon blast */
+function playTankAttack() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  playTone(ctx, { type: 'sine', freqStart: 165, freqEnd: 34, start: 0, duration: 0.3, gain: 0.34 });
+  playNoise(ctx, { filterType: 'lowpass', freq: 720, q: 0.8, start: 0, duration: 0.28, gain: 0.32 });
+}
+
+/** Tank destroyed: heavy double explosion */
+function playTankDeath() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  playTone(ctx, { type: 'sawtooth', freqStart: 130, freqEnd: 28, start: 0, duration: 0.38, gain: 0.28 });
+  playNoise(ctx, { filterType: 'lowpass', freq: 520, q: 0.7, start: 0, duration: 0.42, gain: 0.34 });
+  playNoise(ctx, { filterType: 'lowpass', freq: 380, q: 0.9, start: 0.14, duration: 0.36, gain: 0.26 });
+}
+
+/** Victory: triumphant fanfare arpeggio */
+function playVictory() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((f, idx) => {
+    playTone(ctx, {
+      type: 'triangle',
+      freqStart: f,
+      start: idx * 0.11,
+      duration: idx === notes.length - 1 ? 0.55 : 0.16,
+      gain: 0.2,
+    });
+  });
+  playTone(ctx, { type: 'sine', freqStart: 523.25, start: 0.33, duration: 0.55, gain: 0.12 });
+  playTone(ctx, { type: 'sine', freqStart: 783.99, start: 0.33, duration: 0.55, gain: 0.12 });
+}
+
+
+  // ===== engine.js =====
+// Pure, deterministic, serializable game engine for Wall Tactics.
+// Completely decoupled from UI so it can directly power Hotseat, AI, and WebSocket multiplayer.
+
+const BOARD_SIZE = 11;
+
+const UNIT_STATS = {
+  soldier: {
+    type: 'soldier',
+    maxHp: 5,
+    attack: 1,
+    range: 1,
+    moveCost: 1,
+    attackCost: 1,
+    produceCost: 4,
+  },
+  tank: {
+    type: 'tank',
+    maxHp: 10,
+    attack: 5,
+    range: 2,
+    moveCost: 2,
+    attackCost: 3,
+    produceCost: 6,
+  },
+};
+
+const HQ_MAX_HP = 5;
+
+const INITIAL_BASES = [
+  { id: 'hq1', r: 2, c: 2, type: 'hq', owner: 1, hp: HQ_MAX_HP, maxHp: HQ_MAX_HP }, // (3,3)
+  { id: 'hq2', r: 8, c: 8, type: 'hq', owner: 2, hp: HQ_MAX_HP, maxHp: HQ_MAX_HP }, // (9,9)
+  { id: 'n1', r: 5, c: 5, type: 'neutral', owner: 0, hp: 0, maxHp: 0 },             // (6,6)
+  { id: 'n2', r: 2, c: 8, type: 'neutral', owner: 0, hp: 0, maxHp: 0 },             // (3,9)
+  { id: 'n3', r: 8, c: 2, type: 'neutral', owner: 0, hp: 0, maxHp: 0 },             // (9,3)
+];
+
+const ORTHO_DIRS = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+];
+
+const RING8_DIRS = [
+  [-1, -1], [-1, 0], [-1, 1],
+  [0, -1],           [0, 1],
+  [1, -1],  [1, 0],  [1, 1],
+];
+
+function inBounds(r, c) {
+  return r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
+}
+
+function createInitialState() {
+  const walls = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(0));
+  for (const [dr, dc] of RING8_DIRS) {
+    walls[2 + dr][2 + dc] = 1;
+    walls[8 + dr][8 + dc] = 2;
+  }
+
+  return {
+    version: 1,
+    turn: 1,
+    currentPlayer: 1,
+    phase: 'ROLL', // 'ROLL' | 'ACTION' | 'NO_ACTION' | 'GAME_OVER'
+    ap: 0,
+    lastRoll: null,
+    winner: null,
+    winReason: null, // 'hq' | 'eliminated'
+    nextUnitId: 1,
+    walls,
+    bases: INITIAL_BASES.map((b) => ({ ...b })),
+    units: [],
+    stats: {
+      soldiersProduced: { 1: 0, 2: 0 },
+      tanksProduced: { 1: 0, 2: 0 },
+    },
+    logs: [{ key: 'logGameStart', params: {} }],
+  };
+}
+
+function cloneState(state) {
+  return JSON.parse(JSON.stringify(state));
+}
+
+function serializeState(state) {
+  return JSON.stringify(state, null, 2);
+}
+
+function deserializeState(json) {
+  const parsed = JSON.parse(json);
+  if (
+    !parsed ||
+    !Array.isArray(parsed.walls) ||
+    parsed.walls.length !== BOARD_SIZE ||
+    !Array.isArray(parsed.bases) ||
+    !Array.isArray(parsed.units) ||
+    (parsed.currentPlayer !== 1 && parsed.currentPlayer !== 2)
+  ) {
+    throw new Error('Invalid save data');
+  }
+  return parsed;
+}
+
+function getBaseAt(state, r, c) {
+  return state.bases.find((b) => b.r === r && b.c === c) || null;
+}
+
+function getUnitAt(state, r, c, ignoreUnitId = null) {
+  return state.units.find((u) => u.r === r && u.c === c && u.id !== ignoreUnitId) || null;
+}
+
+function getUnitById(state, id) {
+  return state.units.find((u) => u.id === id) || null;
+}
+
+function countWallsAround(state, r, c, player) {
+  let friendly = 0;
+  let enemy = 0;
+  const opp = player === 1 ? 2 : 1;
+  for (const [dr, dc] of RING8_DIRS) {
+    const nr = r + dr;
+    const nc = c + dc;
+    if (!inBounds(nr, nc)) continue;
+    const w = state.walls[nr][nc];
+    if (w === player) friendly++;
+    else if (w === opp) enemy++;
+  }
+  return { friendly, enemy };
+}
+
+/**
+ * Compute wall build/destroy AP cost around (targetR, targetC).
+ * Optionally simulate `movedUnit` standing at `(simR, simC)`.
+ */
+function getWallActionCost(state, targetR, targetC, player, movedUnit = null, simR = null, simC = null) {
+  let soldierCount = 0;
+  for (const [dr, dc] of ORTHO_DIRS) {
+    const nr = targetR + dr;
+    const nc = targetC + dc;
+    if (!inBounds(nr, nc)) continue;
+    if (movedUnit && movedUnit.type === 'soldier' && movedUnit.owner === player && nr === simR && nc === simC) {
+      soldierCount++;
+      continue;
+    }
+    const u = getUnitAt(state, nr, nc, movedUnit ? movedUnit.id : null);
+    if (u && u.owner === player && u.type === 'soldier') {
+      soldierCount++;
+    }
+  }
+  if (soldierCount >= 3) return 1;
+  if (soldierCount === 2) return 2;
+  return 3;
+}
+
+function inspectBaseFacility(state, base) {
+  for (const player of [1, 2]) {
+    // 1. Barracks: 8 walls of `player` around base
+    let allBarracksWalls = true;
+    for (const [dr, dc] of RING8_DIRS) {
+      const nr = base.r + dr;
+      const nc = base.c + dc;
+      if (!inBounds(nr, nc) || state.walls[nr][nc] !== player) {
+        allBarracksWalls = false;
+        break;
+      }
+    }
+    if (allBarracksWalls) {
+      const occupied = Boolean(getUnitAt(state, base.r, base.c));
+      return {
+        kind: 'barracks',
+        owner: player,
+        baseId: base.id,
+        interior: [{ r: base.r, c: base.c }],
+        ready: !occupied,
+      };
+    }
+
+    // 2. Tank Factory: 10 walls of `player` around base + 1 orthogonal empty non-base cell
+    for (const [dr, dc] of ORTHO_DIRS) {
+      const nr = base.r + dr;
+      const nc = base.c + dc;
+      if (!inBounds(nr, nc)) continue;
+      if (state.walls[nr][nc] !== 0) continue;
+      if (getBaseAt(state, nr, nc)) continue;
+
+      const interiorKeys = new Set([`${base.r},${base.c}`, `${nr},${nc}`]);
+      const perimeter = new Map();
+      for (const [ir, ic] of [[base.r, base.c], [nr, nc]]) {
+        for (const [pr, pc] of RING8_DIRS) {
+          const rr = ir + pr;
+          const cc = ic + pc;
+          const key = `${rr},${cc}`;
+          if (!interiorKeys.has(key)) {
+            perimeter.set(key, [rr, cc]);
+          }
+        }
+      }
+
+      if (perimeter.size !== 10) continue;
+      let allFactoryWalls = true;
+      for (const [rr, cc] of perimeter.values()) {
+        if (!inBounds(rr, cc) || state.walls[rr][cc] !== player) {
+          allFactoryWalls = false;
+          break;
+        }
+      }
+      if (allFactoryWalls) {
+        const occupied =
+          Boolean(getUnitAt(state, base.r, base.c)) ||
+          Boolean(getUnitAt(state, nr, nc));
+        return {
+          kind: 'factory',
+          owner: player,
+          baseId: base.id,
+          interior: [
+            { r: base.r, c: base.c },
+            { r: nr, c: nc },
+          ],
+          ready: !occupied,
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
+function getFacilities(state, player) {
+  const barracks = [];
+  const factories = [];
+  for (const base of state.bases) {
+    const info = inspectBaseFacility(state, base);
+    if (info && info.owner === player) {
+      if (info.kind === 'barracks') barracks.push(info);
+      else if (info.kind === 'factory') factories.push(info);
+    }
+  }
+  return { barracks, factories };
+}
+
+function canProduceSoldiers(state, player = state.currentPlayer) {
+  if (state.phase !== 'ACTION' || state.currentPlayer !== player) return false;
+  if (state.ap < UNIT_STATS.soldier.produceCost) return false;
+  const { barracks, factories } = getFacilities(state, player);
+  return barracks.some((b) => b.ready) || factories.some((f) => f.ready);
+}
+
+function canProduceTanks(state, player = state.currentPlayer) {
+  if (state.phase !== 'ACTION' || state.currentPlayer !== player) return false;
+  if (state.ap < UNIT_STATS.tank.produceCost) return false;
+  const { factories } = getFacilities(state, player);
+  return factories.some((f) => f.ready);
+}
+
+/**
+ * BFS reachable cells within `maxAp` (defaults to state.ap).
+ * Returns a Map keyed by `${r},${c}` -> { r, c, steps, cost, path }.
+ * `path` is the ordered array of cells from the unit's start (inclusive) to `(r, c)`.
+ */
+function getReachableMap(state, unit, maxAp = state.ap, includeSelf = false) {
+  const stats = UNIT_STATS[unit.type];
+  const map = new Map();
+  const startPath = [{ r: unit.r, c: unit.c }];
+  if (includeSelf) {
+    map.set(`${unit.r},${unit.c}`, { r: unit.r, c: unit.c, steps: 0, cost: 0, path: startPath });
+  }
+  const maxSteps = Math.floor(maxAp / stats.moveCost);
+  if (maxSteps <= 0) return map;
+
+  const visited = new Set([`${unit.r},${unit.c}`]);
+  const queue = [{ r: unit.r, c: unit.c, steps: 0, path: startPath }];
+
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    if (cur.steps >= maxSteps) continue;
+
+    for (const [dr, dc] of ORTHO_DIRS) {
+      const nr = cur.r + dr;
+      const nc = cur.c + dc;
+      const key = `${nr},${nc}`;
+      if (!inBounds(nr, nc) || visited.has(key)) continue;
+      if (state.walls[nr][nc] !== 0) continue;
+      if (getUnitAt(state, nr, nc)) continue;
+
+      visited.add(key);
+      const nextSteps = cur.steps + 1;
+      const cost = nextSteps * stats.moveCost;
+      const nextPath = [...cur.path, { r: nr, c: nc }];
+      map.set(key, { r: nr, c: nc, steps: nextSteps, cost, path: nextPath });
+      queue.push({ r: nr, c: nc, steps: nextSteps, path: nextPath });
+    }
+  }
+  return map;
+}
+
+/**
+ * All cells reachable by `unit` within current AP (multi-step BFS).
+ */
+function getMoveTargets(state, unit) {
+  if (state.phase !== 'ACTION' || unit.owner !== state.currentPlayer) return [];
+  const map = getReachableMap(state, unit, state.ap, false);
+  return Array.from(map.values());
+}
+
+function getBuildWallTargets(state, unit) {
+  if (unit.type !== 'soldier') return [];
+  if (state.phase !== 'ACTION' || unit.owner !== state.currentPlayer) return [];
+  const targets = [];
+  for (const [dr, dc] of ORTHO_DIRS) {
+    const nr = unit.r + dr;
+    const nc = unit.c + dc;
+    if (!inBounds(nr, nc)) continue;
+    if (state.walls[nr][nc] !== 0) continue;
+    if (getUnitAt(state, nr, nc)) continue;
+    if (getBaseAt(state, nr, nc)) continue;
+    const { friendly, enemy } = countWallsAround(state, nr, nc, unit.owner);
+    if (friendly < enemy) continue;
+    const cost = getWallActionCost(state, nr, nc, unit.owner);
+    if (state.ap < cost) continue;
+    targets.push({ r: nr, c: nc, cost });
+  }
+  return targets;
+}
+
+function getDestroyWallTargets(state, unit) {
+  if (unit.type !== 'soldier') return [];
+  if (state.phase !== 'ACTION' || unit.owner !== state.currentPlayer) return [];
+  const { friendly, enemy } = countWallsAround(state, unit.r, unit.c, unit.owner);
+  if (friendly <= enemy) return [];
+
+  const targets = [];
+  for (const [dr, dc] of ORTHO_DIRS) {
+    const nr = unit.r + dr;
+    const nc = unit.c + dc;
+    if (!inBounds(nr, nc)) continue;
+    if (state.walls[nr][nc] === 0) continue;
+    const cost = getWallActionCost(state, nr, nc, unit.owner);
+    if (state.ap < cost) continue;
+    targets.push({ r: nr, c: nc, cost, wallOwner: state.walls[nr][nc] });
+  }
+  return targets;
+}
+
+/**
+ * Raw attackable targets for a unit standing at `(fromR, fromC)`.
+ */
+function getUnitAttackTargetsFrom(state, unit, fromR, fromC, ignoreAp = false) {
+  const stats = UNIT_STATS[unit.type];
+  if (!ignoreAp) {
+    if (state.phase !== 'ACTION' || unit.owner !== state.currentPlayer) return [];
+    if (state.ap < stats.attackCost) return [];
+  }
+  const opp = unit.owner === 1 ? 2 : 1;
+  const targets = [];
+
+  if (unit.type === 'soldier') {
+    for (const [dr, dc] of ORTHO_DIRS) {
+      const nr = fromR + dr;
+      const nc = fromC + dc;
+      if (!inBounds(nr, nc)) continue;
+      const targetUnit = getUnitAt(state, nr, nc, unit.id);
+      if (targetUnit && targetUnit.owner === opp) {
+        targets.push({ r: nr, c: nc, kind: 'unit', cost: stats.attackCost });
+        continue;
+      }
+      if (!targetUnit) {
+        const base = getBaseAt(state, nr, nc);
+        if (base && base.type === 'hq' && base.owner === opp && base.hp > 0) {
+          targets.push({ r: nr, c: nc, kind: 'hq', cost: stats.attackCost });
+        }
+      }
+    }
+  } else if (unit.type === 'tank') {
+    for (const [dr, dc] of ORTHO_DIRS) {
+      for (let dist = 1; dist <= stats.range; dist++) {
+        const nr = fromR + dr * dist;
+        const nc = fromC + dc * dist;
+        if (!inBounds(nr, nc)) break;
+
+        if (state.walls[nr][nc] !== 0) {
+          targets.push({
+            r: nr,
+            c: nc,
+            kind: 'wall',
+            wallOwner: state.walls[nr][nc],
+            cost: stats.attackCost,
+          });
+          break;
+        }
+
+        const targetUnit = getUnitAt(state, nr, nc, unit.id);
+        if (targetUnit) {
+          if (targetUnit.owner === opp) {
+            targets.push({ r: nr, c: nc, kind: 'unit', cost: stats.attackCost });
+          }
+          break;
+        }
+
+        const base = getBaseAt(state, nr, nc);
+        if (base && base.type === 'hq' && base.owner === opp && base.hp > 0) {
+          targets.push({ r: nr, c: nc, kind: 'hq', cost: stats.attackCost });
+        }
+      }
+    }
+  }
+
+  return targets;
+}
+
+function getUnitAttackTargets(state, unit, ignoreAp = false) {
+  return getUnitAttackTargetsFrom(state, unit, unit.r, unit.c, ignoreAp);
+}
+
+function getVolleyAttackers(state, unitType, targetR, targetC, player = state.currentPlayer) {
+  const attackers = [];
+  for (const u of state.units) {
+    if (u.owner !== player || u.type !== unitType) continue;
+    const tList = getUnitAttackTargets(state, u, true);
+    if (tList.some((t) => t.r === targetR && t.c === targetC)) {
+      attackers.push(u);
+    }
+  }
+  return attackers;
+}
+
+/**
+ * Find the cheapest reachable position from which `unit` can perform `action` on `(targetR, targetC)`.
+ * Returns { standR, standC, moveCost, actionCost, totalCost } or null.
+ */
+function planWalkAndAct(state, unit, action, targetR, targetC) {
+  if (state.phase !== 'ACTION' || unit.owner !== state.currentPlayer) return null;
+  if (!inBounds(targetR, targetC)) return null;
+
+  const reachable = getReachableMap(state, unit, state.ap, true);
+  let best = null;
+
+  if (action === 'build') {
+    if (unit.type !== 'soldier') return null;
+    if (state.walls[targetR][targetC] !== 0) return null;
+    if (getUnitAt(state, targetR, targetC, unit.id)) return null;
+    if (getBaseAt(state, targetR, targetC)) return null;
+    const { friendly, enemy } = countWallsAround(state, targetR, targetC, unit.owner);
+    if (friendly < enemy) return null;
+
+    for (const [dr, dc] of ORTHO_DIRS) {
+      const sr = targetR + dr;
+      const sc = targetC + dc;
+      const node = reachable.get(`${sr},${sc}`);
+      if (!node) continue;
+      const actionCost = getWallActionCost(state, targetR, targetC, unit.owner, unit, sr, sc);
+      const totalCost = node.cost + actionCost;
+      if (totalCost > state.ap) continue;
+      const isOnBase = Boolean(getBaseAt(state, sr, sc));
+      const isBetter =
+        !best ||
+        totalCost < best.totalCost ||
+        (totalCost === best.totalCost && !isOnBase && best.isOnBase);
+      if (isBetter) {
+        best = { standR: sr, standC: sc, moveCost: node.cost, actionCost, totalCost, path: node.path, isOnBase };
+      }
+    }
+    return best;
+  }
+
+  if (action === 'destroy') {
+    if (state.walls[targetR][targetC] === 0) return null;
+    if (unit.type === 'tank') {
+      // Tank destroys walls via attack
+      return planWalkAndAct(state, unit, 'attack', targetR, targetC);
+    }
+    for (const [dr, dc] of ORTHO_DIRS) {
+      const sr = targetR + dr;
+      const sc = targetC + dc;
+      const node = reachable.get(`${sr},${sc}`);
+      if (!node) continue;
+      const { friendly, enemy } = countWallsAround(state, sr, sc, unit.owner);
+      if (friendly <= enemy) continue;
+      const actionCost = getWallActionCost(state, targetR, targetC, unit.owner, unit, sr, sc);
+      const totalCost = node.cost + actionCost;
+      if (totalCost <= state.ap && (!best || totalCost < best.totalCost)) {
+        best = { standR: sr, standC: sc, moveCost: node.cost, actionCost, totalCost, path: node.path };
+      }
+    }
+    return best;
+  }
+
+  if (action === 'attack') {
+    const stats = UNIT_STATS[unit.type];
+    if (state.ap < stats.attackCost) return null;
+    for (const node of reachable.values()) {
+      const totalCost = node.cost + stats.attackCost;
+      if (totalCost > state.ap) continue;
+      const targets = getUnitAttackTargetsFrom(state, unit, node.r, node.c, true);
+      if (targets.some((t) => t.r === targetR && t.c === targetC)) {
+        if (!best || totalCost < best.totalCost) {
+          best = {
+            standR: node.r,
+            standC: node.c,
+            moveCost: node.cost,
+            actionCost: stats.attackCost,
+            totalCost,
+            path: node.path,
+          };
+        }
+      }
+    }
+    return best;
+  }
+
+  return null;
+}
+
+function hasAnyLegalAction(state, player = state.currentPlayer) {
+  if (state.phase !== 'ACTION' || state.currentPlayer !== player) return false;
+  if (state.ap <= 0) return false;
+
+  if (canProduceSoldiers(state, player)) return true;
+  if (canProduceTanks(state, player)) return true;
+
+  for (const u of state.units) {
+    if (u.owner !== player) continue;
+    if (getMoveTargets(state, u).length > 0) return true;
+    if (getUnitAttackTargets(state, u).length > 0) return true;
+    if (u.type === 'soldier') {
+      if (getBuildWallTargets(state, u).length > 0) return true;
+      if (getDestroyWallTargets(state, u).length > 0) return true;
+    }
+  }
+  return false;
+}
+
+function addLog(state, key, params = {}) {
+  state.logs.unshift({ key, params });
+  if (state.logs.length > 60) state.logs.pop();
+}
+
+/**
+ * Check if either player has been eliminated (0 units AND 0 usable production facilities).
+ */
+function checkEliminationVictory(state) {
+  if (state.phase === 'GAME_OVER') return false;
+  for (const loser of [1, 2]) {
+    const summary = getPlayerSummary(state, loser);
+    const hasUnits = summary.soldiers + summary.tanks > 0;
+    const hasUsableFacility = summary.barracksReady + summary.factoriesReady > 0;
+    if (!hasUnits && !hasUsableFacility) {
+      const winner = loser === 1 ? 2 : 1;
+      state.winner = winner;
+      state.winReason = 'eliminated';
+      state.phase = 'GAME_OVER';
+      addLog(state, 'logVictoryEliminated', { player: winner, loser });
+      return true;
+    }
+  }
+  return false;
+}
+
+function finishTurnOrContinue(state) {
+  if (state.phase === 'GAME_OVER') return;
+  if (checkEliminationVictory(state)) return;
+
+  if (state.ap <= 0) {
+    advanceTurn(state);
+    return;
+  }
+  if (!hasAnyLegalAction(state, state.currentPlayer)) {
+    addLog(state, 'logAutoEnd', {
+      player: state.currentPlayer,
+      ap: state.ap,
+    });
+    advanceTurn(state);
+  }
+}
+
+function advanceTurn(state) {
+  state.ap = 0;
+  state.currentPlayer = state.currentPlayer === 1 ? 2 : 1;
+  if (state.currentPlayer === 1) {
+    state.turn += 1;
+  }
+  state.phase = 'ROLL';
+}
+
+// ==================== ACTIONS ====================
+
+function rollDice(state, forcedValue = null) {
+  if (state.phase !== 'ROLL') return { ok: false, error: 'Not in ROLL phase' };
+  const roll = forcedValue ?? (Math.floor(Math.random() * 6) + 1);
+  state.lastRoll = roll;
+  state.ap = roll;
+  state.phase = 'ACTION';
+
+  if (!hasAnyLegalAction(state, state.currentPlayer)) {
+    state.phase = 'NO_ACTION';
+    addLog(state, 'logSkip', { player: state.currentPlayer, roll });
+    return { ok: true, roll, skipped: true };
+  }
+
+  addLog(state, 'logRoll', { player: state.currentPlayer, roll });
+  return { ok: true, roll, skipped: false };
+}
+
+function confirmSkipTurn(state) {
+  if (state.phase !== 'NO_ACTION') return { ok: false, error: 'Not in NO_ACTION phase' };
+  advanceTurn(state);
+  return { ok: true };
+}
+
+function produceSoldiers(state) {
+  if (!canProduceSoldiers(state)) return { ok: false, error: 'Cannot produce soldiers' };
+  const player = state.currentPlayer;
+  const { barracks, factories } = getFacilities(state, player);
+  const readyList = [...barracks.filter((b) => b.ready), ...factories.filter((f) => f.ready)];
+
+  state.ap -= UNIT_STATS.soldier.produceCost;
+  for (const fac of readyList) {
+    const base = state.bases.find((x) => x.id === fac.baseId);
+    state.units.push({
+      id: state.nextUnitId++,
+      owner: player,
+      type: 'soldier',
+      r: base.r,
+      c: base.c,
+      hp: UNIT_STATS.soldier.maxHp,
+      maxHp: UNIT_STATS.soldier.maxHp,
+    });
+  }
+  if (!state.stats) state.stats = { soldiersProduced: { 1: 0, 2: 0 }, tanksProduced: { 1: 0, 2: 0 } };
+  state.stats.soldiersProduced[player] = (state.stats.soldiersProduced[player] || 0) + readyList.length;
+
+  addLog(state, 'logProduceSoldier', { player, count: readyList.length });
+  finishTurnOrContinue(state);
+  return { ok: true, count: readyList.length };
+}
+
+function produceTanks(state) {
+  if (!canProduceTanks(state)) return { ok: false, error: 'Cannot produce tanks' };
+  const player = state.currentPlayer;
+  const { factories } = getFacilities(state, player);
+  const readyList = factories.filter((f) => f.ready);
+
+  state.ap -= UNIT_STATS.tank.produceCost;
+  for (const f of readyList) {
+    const base = state.bases.find((x) => x.id === f.baseId);
+    state.units.push({
+      id: state.nextUnitId++,
+      owner: player,
+      type: 'tank',
+      r: base.r,
+      c: base.c,
+      hp: UNIT_STATS.tank.maxHp,
+      maxHp: UNIT_STATS.tank.maxHp,
+    });
+  }
+  if (!state.stats) state.stats = { soldiersProduced: { 1: 0, 2: 0 }, tanksProduced: { 1: 0, 2: 0 } };
+  state.stats.tanksProduced[player] = (state.stats.tanksProduced[player] || 0) + readyList.length;
+
+  addLog(state, 'logProduceTank', { player, count: readyList.length });
+  finishTurnOrContinue(state);
+  return { ok: true, count: readyList.length };
+}
+
+function moveUnit(state, unitId, targetR, targetC) {
+  const unit = getUnitById(state, unitId);
+  if (!unit) return { ok: false, error: 'Unit not found' };
+  const valid = getMoveTargets(state, unit).find((t) => t.r === targetR && t.c === targetC);
+  if (!valid) return { ok: false, error: 'Invalid move target' };
+
+  unit.r = targetR;
+  unit.c = targetC;
+  state.ap -= valid.cost;
+
+  addLog(state, 'logMove', {
+    player: unit.owner,
+    unitType: unit.type,
+    x: targetC + 1,
+    y: targetR + 1,
+    cost: valid.cost,
+  });
+  finishTurnOrContinue(state);
+  return { ok: true, cost: valid.cost, path: valid.path, unitType: unit.type, owner: unit.owner };
+}
+
+function buildWall(state, unitId, targetR, targetC) {
+  const unit = getUnitById(state, unitId);
+  if (!unit) return { ok: false, error: 'Unit not found' };
+  const valid = getBuildWallTargets(state, unit).find((t) => t.r === targetR && t.c === targetC);
+  if (!valid) return { ok: false, error: 'Invalid build wall target' };
+
+  state.walls[targetR][targetC] = unit.owner;
+  state.ap -= valid.cost;
+
+  addLog(state, 'logBuildWall', {
+    player: unit.owner,
+    x: targetC + 1,
+    y: targetR + 1,
+    cost: valid.cost,
+  });
+  finishTurnOrContinue(state);
+  return { ok: true };
+}
+
+function destroyWall(state, unitId, targetR, targetC) {
+  const unit = getUnitById(state, unitId);
+  if (!unit) return { ok: false, error: 'Unit not found' };
+  const valid = getDestroyWallTargets(state, unit).find((t) => t.r === targetR && t.c === targetC);
+  if (!valid) return { ok: false, error: 'Invalid destroy wall target' };
+
+  state.walls[targetR][targetC] = 0;
+  state.ap -= valid.cost;
+
+  addLog(state, 'logDestroyWall', {
+    player: unit.owner,
+    x: targetC + 1,
+    y: targetR + 1,
+    cost: valid.cost,
+  });
+  finishTurnOrContinue(state);
+  return { ok: true };
+}
+
+function attackTarget(state, unitId, targetR, targetC, isVolley = false) {
+  const unit = getUnitById(state, unitId);
+  if (!unit) return { ok: false, error: 'Unit not found' };
+  const valid = getUnitAttackTargets(state, unit).find((t) => t.r === targetR && t.c === targetC);
+  if (!valid) return { ok: false, error: 'Invalid attack target' };
+
+  const stats = UNIT_STATS[unit.type];
+  const player = unit.owner;
+
+  if (valid.kind === 'wall') {
+    state.walls[targetR][targetC] = 0;
+    state.ap -= stats.attackCost;
+    addLog(state, 'logTankBreakWall', {
+      player,
+      x: targetC + 1,
+      y: targetR + 1,
+    });
+    finishTurnOrContinue(state);
+    return { ok: true, kind: 'wall', dmg: stats.attack };
+  }
+
+  const attackers = isVolley
+    ? getVolleyAttackers(state, unit.type, targetR, targetC, player)
+    : [unit];
+  const count = Math.max(1, attackers.length);
+  const totalDmg = stats.attack * count;
+  state.ap -= stats.attackCost;
+
+  let destroyedType = null;
+  if (valid.kind === 'unit') {
+    const targetUnit = getUnitAt(state, targetR, targetC);
+    targetUnit.hp -= totalDmg;
+    addLog(state, count > 1 ? 'logVolleyUnit' : 'logAttackUnit', {
+      player,
+      count,
+      targetType: targetUnit.type,
+      x: targetC + 1,
+      y: targetR + 1,
+      dmg: totalDmg,
+      cost: stats.attackCost,
+    });
+    if (targetUnit.hp <= 0) {
+      destroyedType = targetUnit.type;
+      state.units = state.units.filter((u) => u.id !== targetUnit.id);
+      addLog(state, 'logUnitDestroyed', {
+        targetType: targetUnit.type,
+        x: targetC + 1,
+        y: targetR + 1,
+      });
+    }
+  } else if (valid.kind === 'hq') {
+    const hq = getBaseAt(state, targetR, targetC);
+    hq.hp = Math.max(0, hq.hp - totalDmg);
+    addLog(state, count > 1 ? 'logVolleyHq' : 'logAttackHq', {
+      player,
+      count,
+      dmg: totalDmg,
+      hp: hq.hp,
+      cost: stats.attackCost,
+    });
+    if (hq.hp <= 0) {
+      state.winner = player;
+      state.winReason = 'hq';
+      state.phase = 'GAME_OVER';
+      addLog(state, 'logVictory', { player });
+      return { ok: true, kind: 'hq', dmg: totalDmg, winner: player, attackerType: unit.type };
+    }
+  }
+
+  finishTurnOrContinue(state);
+  return {
+    ok: true,
+    kind: valid.kind,
+    dmg: totalDmg,
+    count,
+    attackerType: unit.type,
+    destroyedType,
+    winner: state.winner,
+  };
+}
+
+/**
+ * Walk-and-execute helper: moves the unit to the optimal stand-cell (if needed)
+ * and immediately executes `build`, `destroy`, or `attack` on `(targetR, targetC)`.
+ * If not possible, does NOT move and returns `{ ok: false }`.
+ */
+function walkAndAct(state, unitId, action, targetR, targetC, isVolley = false) {
+  const unit = getUnitById(state, unitId);
+  if (!unit) return { ok: false, error: 'Unit not found' };
+
+  const plan = planWalkAndAct(state, unit, action, targetR, targetC);
+  if (!plan) return { ok: false, error: 'Impossible' };
+
+  const movedPath = plan.moveCost > 0 ? plan.path : null;
+
+  // Move first if needed (without ending turn in between, since we guaranteed totalCost <= ap)
+  if (plan.moveCost > 0) {
+    unit.r = plan.standR;
+    unit.c = plan.standC;
+    state.ap -= plan.moveCost;
+    addLog(state, 'logMove', {
+      player: unit.owner,
+      unitType: unit.type,
+      x: plan.standC + 1,
+      y: plan.standR + 1,
+      cost: plan.moveCost,
+    });
+  }
+
+  let res;
+  if (action === 'build') {
+    res = buildWall(state, unitId, targetR, targetC);
+  } else if (action === 'destroy') {
+    if (unit.type === 'tank') {
+      res = attackTarget(state, unitId, targetR, targetC, false);
+    } else {
+      res = destroyWall(state, unitId, targetR, targetC);
+    }
+  } else if (action === 'attack') {
+    res = attackTarget(state, unitId, targetR, targetC, isVolley);
+  } else {
+    return { ok: false, error: 'Unknown action' };
+  }
+
+  return { ...res, path: movedPath, unitType: unit.type, owner: unit.owner };
+}
+
+function getPlayerSummary(state, player) {
+  const hq = state.bases.find((b) => b.type === 'hq' && b.owner === player);
+  let soldiers = 0;
+  let tanks = 0;
+  for (const u of state.units) {
+    if (u.owner !== player) continue;
+    if (u.type === 'soldier') soldiers++;
+    else if (u.type === 'tank') tanks++;
+  }
+  let walls = 0;
+  for (let r = 0; r < BOARD_SIZE; r++) {
+    for (let c = 0; c < BOARD_SIZE; c++) {
+      if (state.walls[r][c] === player) walls++;
+    }
+  }
+  const { barracks, factories } = getFacilities(state, player);
+  return {
+    hqHp: hq ? hq.hp : 0,
+    hqMaxHp: hq ? hq.maxHp : HQ_MAX_HP,
+    soldiers,
+    tanks,
+    walls,
+    barracksCount: barracks.length,
+    barracksReady: barracks.filter((b) => b.ready).length,
+    factoriesCount: factories.length,
+    factoriesReady: factories.filter((f) => f.ready).length,
+  };
+}
+
+  // ===== replay.js =====
+// Pure replay recorder, serializer, and deterministic frame rebuilder for Wall Tactics.
+
+const REPLAY_FORMAT = 'wall-tactics-replay-v1';
+
+function createReplayLog(meta = {}) {
+  return {
+    format: REPLAY_FORMAT,
+    createdAt: new Date().toISOString(),
+    meta: { ...meta },
+    actions: [],
+  };
+}
+
+function applyReplayAction(state, act) {
+  if (!act || !act.type) return { ok: false, error: 'Missing action type' };
+  switch (act.type) {
+    case 'roll':
+      return rollDice(state, act.roll);
+    case 'skip':
+      return confirmSkipTurn(state);
+    case 'produce_soldier':
+      return produceSoldiers(state);
+    case 'produce_tank':
+      return produceTanks(state);
+    case 'move':
+      return moveUnit(state, act.unitId, act.r, act.c);
+    case 'build':
+      return buildWall(state, act.unitId, act.r, act.c);
+    case 'destroy':
+      return destroyWall(state, act.unitId, act.r, act.c);
+    case 'attack':
+      return attackTarget(state, act.unitId, act.r, act.c, Boolean(act.isVolley));
+    case 'walk_and_act':
+      return walkAndAct(state, act.unitId, act.action, act.r, act.c, Boolean(act.isVolley));
+    default:
+      return { ok: false, error: `Unknown replay action: ${act.type}` };
+  }
+}
+
+function serializeReplay(replay) {
+  return JSON.stringify(replay, null, 2);
+}
+
+function parseReplay(jsonText) {
+  const parsed = JSON.parse(jsonText);
+  if (!parsed || parsed.format !== REPLAY_FORMAT || !Array.isArray(parsed.actions)) {
+    throw new Error('Invalid replay file');
+  }
+  return parsed;
+}
+
+/**
+ * Rebuild all state frames (0..N) from a replay action list so playback supports
+ * instant forward/backward stepping and timeline scrubbing.
+ */
+function buildReplayFrames(replay) {
+  const sim = createInitialState();
+  if (replay.meta) sim.meta = { ...replay.meta };
+  const frames = [{ state: cloneState(sim), action: null, result: null }];
+
+  for (const act of replay.actions) {
+    const res = applyReplayAction(sim, act);
+    if (!res.ok) {
+      // Stop cleanly if a corrupted action is encountered
+      break;
+    }
+    frames.push({
+      state: cloneState(sim),
+      action: act,
+      result: res,
+    });
+  }
+  return frames;
+}
+
+
+  // ===== ai.js =====
+// Rule + Heuristic AI for Wall Tactics 1.2
+// Supports two difficulties:
+// - 'easy': picks a fixed match strategy ('rush' or 'expand') and plays straightforwardly.
+// - 'tactical': reads player intent (counters rush, contests player expansion),
+//   builds multi-barracks for batch production, uses volley attacks, and when
+//   ahead with >=2 soldiers + a 2nd barracks, renovates its HQ into a Tank Factory
+//   and parks a guardian tank on its HQ!
+
+function manhattan(r1, c1, r2, c2) {
+  return Math.abs(r1 - r2) + Math.abs(c1 - c2);
+}
+
+function getHq(state, player) {
+  return state.bases.find((b) => b.type === 'hq' && b.owner === player);
+}
+
+function getNeutralBases(state) {
+  return state.bases.filter((b) => b.type === 'neutral');
+}
+
+/**
+ * Compute the 8 wall cells required for a Barracks around `base`.
+ */
+function getBarracksRing(base) {
+  const cells = [];
+  for (const [dr, dc] of RING8_DIRS) {
+    const r = base.r + dr;
+    const c = base.c + dc;
+    if (!inBounds(r, c)) return null;
+    cells.push({ r, c });
+  }
+  return cells;
+}
+
+/**
+ * Compute the best 10-wall Tank Factory blueprint around `base`.
+ * Returns { extCell: {r,c}, wallCells: [{r,c}...], interiorWallToBreak: {r,c}|null } or null.
+ */
+function getTankFactoryBlueprint(state, base, aiPlayer) {
+  let best = null;
+  const enemyHq = getHq(state, aiPlayer === 1 ? 2 : 1);
+
+  for (const [dr, dc] of ORTHO_DIRS) {
+    const nr = base.r + dr;
+    const nc = base.c + dc;
+    if (!inBounds(nr, nc)) continue;
+    if (getBaseAt(state, nr, nc)) continue;
+
+    const interiorKeys = new Set([`${base.r},${base.c}`, `${nr},${nc}`]);
+    const perimeter = new Map();
+    for (const [ir, ic] of [[base.r, base.c], [nr, nc]]) {
+      for (const [pr, pc] of RING8_DIRS) {
+        const rr = ir + pr;
+        const cc = ic + pc;
+        const key = `${rr},${cc}`;
+        if (!interiorKeys.has(key)) {
+          perimeter.set(key, { r: rr, c: cc });
+        }
+      }
+    }
+    if (perimeter.size !== 10) continue;
+
+    let valid = true;
+    let missingWalls = 0;
+    const wallCells = [];
+    for (const cell of perimeter.values()) {
+      if (!inBounds(cell.r, cell.c) || getBaseAt(state, cell.r, cell.c)) {
+        valid = false;
+        break;
+      }
+      wallCells.push(cell);
+      if (state.walls[cell.r][cell.c] !== aiPlayer) missingWalls++;
+    }
+    if (!valid) continue;
+
+    // Prefer extending through an ALREADY-OPEN door (saves breaking a wall!), fewer missing walls, and safer side
+    const alreadyOpenBonus = state.walls[nr][nc] === 0 ? 40 : 0;
+    const safety = enemyHq ? manhattan(nr, nc, enemyHq.r, enemyHq.c) : 0;
+    const score = alreadyOpenBonus - missingWalls * 10 + safety;
+    if (!best || score > best.score) {
+      best = {
+        extCell: { r: nr, c: nc },
+        wallCells,
+        missingWalls,
+        score,
+      };
+    }
+  }
+  return best;
+}
+
+/**
+ * Check if a unit is trapped inside an enclosed barracks (no legal moves at all).
+ */
+function isUnitTrappedInsideBase(state, unit) {
+  const base = getBaseAt(state, unit.r, unit.c);
+  if (!base) return false;
+  for (const [dr, dc] of ORTHO_DIRS) {
+    const nr = unit.r + dr;
+    const nc = unit.c + dc;
+    if (inBounds(nr, nc) && state.walls[nr][nc] === 0 && !getUnitAt(state, nr, nc)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Check if a unit is a Guardian Tank parked on AI's own HQ.
+ * Lazily assigns a persistent role to each AI tank: 30% 'guard' (stays on HQ), 70% 'assault' (goes out to fight).
+ */
+function isHqGuardianTank(state, unit, aiPlayer, config = {}) {
+  if (unit.type !== 'tank' || unit.owner !== aiPlayer) return false;
+  const hq = getHq(state, aiPlayer);
+  if (!hq || unit.r !== hq.r || unit.c !== hq.c) return false;
+
+  if (!unit.aiRole) {
+    if (config.forceTankRole) {
+      unit.aiRole = config.forceTankRole;
+    } else {
+      unit.aiRole = Math.random() < 0.3 ? 'guard' : 'assault';
+    }
+  }
+  return unit.aiRole === 'guard';
+}
+
+/**
+ * Compute a siege wall-building plan to breach a sealed enemy HQ.
+ * Picks the best breach wall adjacent to enemy HQ + its outer standing cell S,
+ * and returns either { kind: 'breach', wallCell } if S already has friendly > enemy,
+ * or { kind: 'siege_build', buildCells, standCell, friendlyCount } with legal wall spots around S.
+ */
+function getHqSiegePlan(state, aiPlayer) {
+  const opp = aiPlayer === 1 ? 2 : 1;
+  const oppHq = getHq(state, opp);
+  const aiHq = getHq(state, aiPlayer);
+  if (!oppHq) return null;
+
+  // If enemy HQ already has an open orthogonal wall, no siege walling needed!
+  const orthoWalls = ORTHO_DIRS.map(([dr, dc]) => ({ r: oppHq.r + dr, c: oppHq.c + dc }))
+    .filter((p) => inBounds(p.r, p.c));
+  if (orthoWalls.some((p) => state.walls[p.r][p.c] === 0)) {
+    return null;
+  }
+
+  let bestOption = null;
+  for (const [dr, dc] of ORTHO_DIRS) {
+    const wr = oppHq.r + dr;
+    const wc = oppHq.c + dc;
+    const sr = oppHq.r + dr * 2;
+    const sc = oppHq.c + dc * 2;
+    if (!inBounds(wr, wc) || !inBounds(sr, sc)) continue;
+    if (state.walls[wr][wc] !== opp) continue;
+    if (getBaseAt(state, sr, sc)) continue;
+
+    const { friendly, enemy } = countWallsAround(state, sr, sc, aiPlayer);
+    const distFromAi = aiHq ? manhattan(sr, sc, aiHq.r, aiHq.c) : 0;
+
+    if (friendly > enemy) {
+      return { kind: 'breach', wallCell: { r: wr, c: wc }, standCell: { r: sr, c: sc } };
+    }
+
+    // Find empty cells around standCell (sr, sc) that are legally buildable RIGHT NOW (friendly >= enemy)
+    const buildCells = [];
+    for (const [rr, cc] of RING8_DIRS) {
+      const br = sr + rr;
+      const bc = sc + cc;
+      if (!inBounds(br, bc)) continue;
+      if (state.walls[br][bc] !== 0) continue;
+      if (getBaseAt(state, br, bc)) continue;
+      const around = countWallsAround(state, br, bc, aiPlayer);
+      if (around.friendly >= around.enemy) {
+        buildCells.push({ r: br, c: bc, distToOppHq: manhattan(br, bc, oppHq.r, oppHq.c) });
+      }
+    }
+
+    if (buildCells.length === 0) continue;
+    // Prefer the side with more existing AI walls and closer to AI HQ
+    const score = friendly * 18 - enemy * 8 - distFromAi * 1.5;
+    if (!bestOption || score > bestOption.score) {
+      bestOption = {
+        kind: 'siege_build',
+        wallCell: { r: wr, c: wc },
+        standCell: { r: sr, c: sc },
+        buildCells,
+        friendlyCount: friendly,
+        score,
+      };
+    }
+  }
+
+  return bestOption;
+}
+
+/**
+ * Analyze human player's current behavior for Tactical AI.
+ */
+function analyzePlayerBehavior(state, aiPlayer) {
+  const opp = aiPlayer === 1 ? 2 : 1;
+  const aiHq = getHq(state, aiPlayer);
+  const oppHq = getHq(state, opp);
+  const oppUnits = state.units.filter((u) => u.owner === opp);
+
+  // 1. Detect Player Rush: enemy units close to AI HQ or already crossing midline
+  let rushThreat = 0;
+  let nearestInvader = null;
+  let nearestInvaderDist = Infinity;
+
+  for (const u of oppUnits) {
+    const dToAiHq = manhattan(u.r, u.c, aiHq.r, aiHq.c);
+    const dToOppHq = manhattan(u.r, u.c, oppHq.r, oppHq.c);
+    if (dToAiHq < nearestInvaderDist) {
+      nearestInvaderDist = dToAiHq;
+      nearestInvader = u;
+    }
+    if (dToAiHq <= 6 || dToAiHq < dToOppHq) {
+      rushThreat += u.type === 'tank' ? 3 : 1.5;
+    }
+  }
+
+  // 2. Detect Player Expansion target: which neutral base is player trying to claim?
+  let contestedNeutral = null;
+  let bestContestScore = 0;
+  for (const nb of getNeutralBases(state)) {
+    const fac = inspectBaseFacility(state, nb);
+    const { friendly: aiWalls, enemy: oppWalls } = countWallsAround(state, nb.r, nb.c, aiPlayer);
+    const oppNear = oppUnits.filter((u) => manhattan(u.r, u.c, nb.r, nb.c) <= 3).length;
+    let score = oppWalls * 3 + oppNear * 4;
+    if (fac && fac.owner === opp) score += 10;
+    if (fac && fac.owner === aiPlayer) score = 0; // Already ours
+    if (score > bestContestScore) {
+      bestContestScore = score;
+      contestedNeutral = nb;
+    }
+  }
+
+  return {
+    isPlayerRushing: rushThreat >= 1.5,
+    nearestInvader,
+    nearestInvaderDist,
+    contestedNeutral,
+  };
+}
+
+/**
+ * Pick the best neutral base for AI to expand to.
+ */
+function pickExpansionBase(state, aiPlayer, contestedNeutral) {
+  if (contestedNeutral) return contestedNeutral;
+  const aiHq = getHq(state, aiPlayer);
+  let best = null;
+  let bestScore = -Infinity;
+
+  for (const nb of getNeutralBases(state)) {
+    const fac = inspectBaseFacility(state, nb);
+    if (fac && fac.owner === aiPlayer) continue;
+    const { friendly, enemy } = countWallsAround(state, nb.r, nb.c, aiPlayer);
+    const dist = manhattan(nb.r, nb.c, aiHq.r, aiHq.c);
+    const score = friendly * 4 - enemy * 2 - dist;
+    if (score > bestScore) {
+      bestScore = score;
+      best = nb;
+    }
+  }
+  return best;
+}
+
+/**
+ * Determine whether Tactical AI should expand its HQ into a 10-wall Tank Factory.
+ * Rule from user: once the 3rd soldier is out and front-line combat is NOT intense,
+ * the newly exited soldier directly expands HQ into a Tank Factory (which can produce
+ * both tanks and soldiers!).
+ */
+function shouldRenovateHqToTankFactory(state, aiPlayer, behavior) {
+  const aiHq = getHq(state, aiPlayer);
+  const summary = getPlayerSummary(state, aiPlayer);
+  const myUnits = state.units.filter((u) => u.owner === aiPlayer);
+  const oppUnits = state.units.filter((u) => u.owner !== aiPlayer);
+
+  // Need at least 3 soldiers produced (or currently alive) and at least 1 soldier outside HQ to build
+  const produced = state.stats?.soldiersProduced?.[aiPlayer] ?? summary.soldiers;
+  if (produced < 3 && summary.soldiers < 3) return false;
+  if (summary.soldiers < 1) return false;
+
+  // Front line must NOT be intense: no enemy close to AI HQ, and no active close-quarters clash
+  if (behavior.nearestInvaderDist <= 4) return false;
+  const activeClash = myUnits.some((u) =>
+    oppUnits.some((e) => manhattan(u.r, u.c, e.r, e.c) <= 2)
+  );
+  if (activeClash) return false;
+
+  // Already has a tank on HQ or HQ is already a Tank Factory? Done!
+  const onHq = getUnitAt(state, aiHq.r, aiHq.c);
+  if (onHq && onHq.owner === aiPlayer && onHq.type === 'tank') return false;
+
+  const { factories } = getFacilities(state, aiPlayer);
+  if (factories.some((f) => f.baseId === aiHq.id)) return false;
+
+  return true;
+}
+
+/**
+ * Pick the best next atomic action for `aiPlayer`.
+ * `config`: { difficulty: 'easy' | 'tactical', easyPlan?: 'rush' | 'expand' }
+ */
+function chooseNextAiAction(state, aiPlayer, config = {}) {
+  if (state.phase !== 'ACTION' || state.currentPlayer !== aiPlayer || state.ap <= 0) {
+    return null;
+  }
+
+  const difficulty = config.difficulty || 'tactical';
+  const easyPlan = config.easyPlan || 'rush';
+  const opp = aiPlayer === 1 ? 2 : 1;
+  const aiHq = getHq(state, aiPlayer);
+  const oppHq = getHq(state, opp);
+  const myUnits = state.units.filter((u) => u.owner === aiPlayer);
+  const oppUnits = state.units.filter((u) => u.owner === opp);
+
+  const behavior = difficulty === 'tactical'
+    ? analyzePlayerBehavior(state, aiPlayer)
+    : { isPlayerRushing: false, nearestInvader: null, nearestInvaderDist: Infinity, contestedNeutral: null };
+
+  const aiPower = myUnits.reduce((sum, u) => sum + (u.type === 'tank' ? 3 : 1), 0);
+  const oppPower = oppUnits.reduce((sum, u) => sum + (u.type === 'tank' ? 3 : 1), 0);
+  const isOutnumbered = oppPower >= aiPower + 2;
+
+  const candidates = []; // { score, action }
+  const pushCandidate = (score, action) => {
+    const jitter = difficulty === 'easy' ? (Math.random() * 4 - 2) : (Math.random() * 0.4);
+    candidates.push({ score: score + jitter, action });
+  };
+
+  // ==================== 1. PRODUCTION ====================
+  const { barracks, factories } = getFacilities(state, aiPlayer);
+  const readyBarracks = barracks.filter((b) => b.ready);
+  const readyFactories = factories.filter((f) => f.ready);
+
+  if (canProduceTanks(state, aiPlayer)) {
+    const hqFactoryReady = readyFactories.some((f) => f.baseId === aiHq.id);
+    pushCandidate(hqFactoryReady ? 285 : 260 + readyFactories.length * 25, { type: 'produce_tank' });
+  }
+
+  if (canProduceSoldiers(state, aiPlayer)) {
+    const soldierCount = myUnits.filter((u) => u.type === 'soldier').length;
+    let prodScore = 105 + readyBarracks.length * 26;
+    if (soldierCount === 0) prodScore += 140;
+    else if (soldierCount === 1) prodScore += 35;
+    else if (soldierCount === 2) prodScore += 10;
+    else if (soldierCount >= 5) prodScore -= 40;
+    if (isOutnumbered) prodScore += 45; // Retreat & reinforce when outnumbered!
+    pushCandidate(prodScore, { type: 'produce_soldier' });
+  }
+
+  // ==================== 2. COMBAT (ATTACK, VOLLEY & MULTI-HIT KILL) ====================
+  for (const unit of myUnits) {
+    const stats = UNIT_STATS[unit.type];
+    const isGuardian = difficulty === 'tactical' && isHqGuardianTank(state, unit, aiPlayer, config);
+
+    // 2a. Immediate attacks (standing in place)
+    const immTargets = getUnitAttackTargets(state, unit);
+    for (const tgt of immTargets) {
+      const hitsThisTurn = Math.max(1, Math.floor(state.ap / stats.attackCost));
+
+      if (tgt.kind === 'hq') {
+        const volleyers = getVolleyAttackers(state, unit.type, tgt.r, tgt.c, aiPlayer);
+        const useVolley = volleyers.length >= 2 && (difficulty === 'tactical' || hitsThisTurn >= 2);
+        const dmgPerHit = stats.attack * (useVolley ? volleyers.length : 1);
+        const totalTurnDmg = dmgPerHit * hitsThisTurn;
+        const lethal = totalTurnDmg >= oppHq.hp;
+        pushCandidate(lethal ? 1000 : 225 + totalTurnDmg * 20, {
+          type: 'attack',
+          unitId: unit.id,
+          r: tgt.r,
+          c: tgt.c,
+          isVolley: useVolley,
+        });
+      } else if (tgt.kind === 'unit') {
+        const enemy = getUnitAt(state, tgt.r, tgt.c);
+        const volleyers = getVolleyAttackers(state, unit.type, tgt.r, tgt.c, aiPlayer);
+        const useVolley = volleyers.length >= 2 && (difficulty === 'tactical' || hitsThisTurn >= 2);
+        const dmgPerHit = stats.attack * (useVolley ? volleyers.length : 1);
+        const totalTurnDmg = dmgPerHit * hitsThisTurn;
+        const killThisTurn = enemy && totalTurnDmg >= enemy.hp;
+        const oneShotKill = enemy && dmgPerHit >= enemy.hp;
+        const enemyValue = enemy?.type === 'tank' ? 120 : 95;
+
+        let score = 155 + totalTurnDmg * 16;
+        if (killThisTurn) score += enemyValue; // e.g. 5 AP adjacent to 5 HP soldier => ~330+ (easily beats produce!)
+        if (oneShotKill) score += 35;
+        if (useVolley) score += 40;
+        if (enemy && manhattan(enemy.r, enemy.c, aiHq.r, aiHq.c) <= 4) score += 45;
+        pushCandidate(score, {
+          type: 'attack',
+          unitId: unit.id,
+          r: tgt.r,
+          c: tgt.c,
+          isVolley: useVolley,
+        });
+      } else if (tgt.kind === 'wall' && tgt.wallOwner === opp && !isGuardian) {
+        const nearOppHq = manhattan(tgt.r, tgt.c, oppHq.r, oppHq.c) <= 2;
+        pushCandidate(nearOppHq ? 145 : 95, {
+          type: 'attack',
+          unitId: unit.id,
+          r: tgt.r,
+          c: tgt.c,
+          isVolley: false,
+        });
+      }
+    }
+
+    // 2b. Walk-and-attack (don't move HQ Guardian Tank off HQ unless lethal on enemy HQ)
+    if (!isGuardian) {
+      const hqPlan = planWalkAndAct(state, unit, 'attack', oppHq.r, oppHq.c);
+      if (hqPlan && hqPlan.moveCost > 0) {
+        const remHits = Math.max(1, Math.floor((state.ap - hqPlan.moveCost) / stats.attackCost));
+        const totalTurnDmg = stats.attack * remHits;
+        const lethal = totalTurnDmg >= oppHq.hp;
+        pushCandidate(lethal ? 980 : 200 + totalTurnDmg * 14 - hqPlan.moveCost * 8, {
+          type: 'walk_and_act',
+          unitId: unit.id,
+          action: 'attack',
+          r: oppHq.r,
+          c: oppHq.c,
+          isVolley: false,
+        });
+      }
+
+      for (const enemy of oppUnits) {
+        const plan = planWalkAndAct(state, unit, 'attack', enemy.r, enemy.c);
+        if (plan && plan.moveCost > 0) {
+          const remHits = Math.max(1, Math.floor((state.ap - plan.moveCost) / stats.attackCost));
+          const totalTurnDmg = stats.attack * remHits;
+          const killThisTurn = totalTurnDmg >= enemy.hp;
+          const enemyValue = enemy.type === 'tank' ? 115 : 85;
+          let score = 140 + totalTurnDmg * 14 + (killThisTurn ? enemyValue : 0) - plan.moveCost * 10;
+          if (manhattan(enemy.r, enemy.c, aiHq.r, aiHq.c) <= 4) score += 40;
+          pushCandidate(score, {
+            type: 'walk_and_act',
+            unitId: unit.id,
+            action: 'attack',
+            r: enemy.r,
+            c: enemy.c,
+            isVolley: false,
+          });
+        }
+      }
+    }
+  }
+
+  // Decide early whether Tactical AI is expanding its HQ into a Tank Factory
+  const renovateHq = difficulty === 'tactical' && shouldRenovateHqToTankFactory(state, aiPlayer, behavior);
+  const hqBlueprint = renovateHq ? getTankFactoryBlueprint(state, aiHq, aiPlayer) : null;
+  let hqBuilderId = null;
+  if (renovateHq && hqBlueprint) {
+    let bestD = Infinity;
+    for (const u of myUnits) {
+      if (u.type !== 'soldier') continue;
+      if (u.r === aiHq.r && u.c === aiHq.c) continue;
+      const d = manhattan(u.r, u.c, hqBlueprint.extCell.r, hqBlueprint.extCell.c);
+      if (d < bestD) {
+        bestD = d;
+        hqBuilderId = u.id;
+      }
+    }
+  }
+
+  // Detect urgent HQ reseal situation: AI has NO enclosed production facility at all,
+  // and its own HQ is missing 1 wall (and empty inside) — skip if we're actively expanding HQ into a Tank Factory!
+  let urgentHqGap = null;
+  let resealSoldierId = null;
+  if (!renovateHq && barracks.length === 0 && factories.length === 0 && !getUnitAt(state, aiHq.r, aiHq.c)) {
+    const hqRing = getBarracksRing(aiHq);
+    if (hqRing) {
+      const missing = hqRing.filter((cell) => state.walls[cell.r][cell.c] !== aiPlayer);
+      if (missing.length === 1 && state.walls[missing[0].r][missing[0].c] === 0) {
+        urgentHqGap = missing[0];
+        let bestD = Infinity;
+        for (const u of myUnits) {
+          if (u.type !== 'soldier') continue;
+          const d = manhattan(u.r, u.c, urgentHqGap.r, urgentHqGap.c);
+          if (d < bestD) {
+            bestD = d;
+            resealSoldierId = u.id;
+          }
+        }
+      }
+    }
+  }
+
+  // Detect in-progress neutral barracks construction: once AI starts walling a neutral base,
+  // dedicate the closest available soldier to FINISH it instead of wandering away!
+  let committedNeutral = null;
+  let neutralBuilderId = null;
+  let bestNeutralProgress = 0;
+  for (const nb of getNeutralBases(state)) {
+    const fac = inspectBaseFacility(state, nb);
+    if (fac && fac.owner === aiPlayer) continue;
+    const ring = getBarracksRing(nb);
+    if (!ring) continue;
+    const built = ring.filter((c) => state.walls[c.r][c.c] === aiPlayer).length;
+    const enemyWallsHere = ring.filter((c) => state.walls[c.r][c.c] === opp).length;
+    const unitInside = getUnitAt(state, nb.r, nb.c);
+    // Don't seal the last wall while a friendly unit is still inside trying to walk out!
+    if (built === 7 && unitInside && unitInside.owner === aiPlayer) continue;
+    if (built >= 1 && built < 8 && enemyWallsHere <= built) {
+      if (built > bestNeutralProgress) {
+        bestNeutralProgress = built;
+        committedNeutral = nb;
+      }
+    }
+  }
+  if (committedNeutral) {
+    let bestD = Infinity;
+    for (const u of myUnits) {
+      if (u.type !== 'soldier' || u.id === hqBuilderId || u.id === resealSoldierId) continue;
+      const d = manhattan(u.r, u.c, committedNeutral.r, committedNeutral.c);
+      if (d < bestD) {
+        bestD = d;
+        neutralBuilderId = u.id;
+      }
+    }
+  }
+
+  // ==================== 3. BARRACKS DOOR LOOP (OPEN -> EXIT -> RESEAL) ====================
+  for (const unit of myUnits) {
+    const isGuardian = difficulty === 'tactical' && isHqGuardianTank(state, unit, aiPlayer, config);
+    if (isGuardian) continue; // Guardian Tank stays parked on HQ!
+
+    // 3a. Unit trapped inside an enclosed base -> open 1 wall facing enemy HQ!
+    if (isUnitTrappedInsideBase(state, unit)) {
+      let bestDoor = null;
+      let bestDoorScore = -Infinity;
+      for (const [dr, dc] of ORTHO_DIRS) {
+        const wr = unit.r + dr;
+        const wc = unit.c + dc;
+        if (!inBounds(wr, wc) || state.walls[wr][wc] !== aiPlayer) continue;
+        const plan = planWalkAndAct(state, unit, 'destroy', wr, wc);
+        if (!plan) continue;
+        // Prefer door facing toward center / enemy HQ
+        const dEnemy = manhattan(wr, wc, oppHq.r, oppHq.c);
+        const score = 175 - dEnemy * 2;
+        if (score > bestDoorScore) {
+          bestDoorScore = score;
+          bestDoor = { r: wr, c: wc };
+        }
+      }
+      if (bestDoor) {
+        pushCandidate(bestDoorScore, {
+          type: 'walk_and_act',
+          unitId: unit.id,
+          action: 'destroy',
+          r: bestDoor.r,
+          c: bestDoor.c,
+          isVolley: false,
+        });
+      }
+      continue;
+    }
+
+    // 3b. Unit standing on a base cell with an open door -> step OUTSIDE the base!
+    const baseHere = getBaseAt(state, unit.r, unit.c);
+    if (baseHere) {
+      const moves = getMoveTargets(state, unit);
+      // Find the open door cell on this base's ring so we stop right next to it for easy resealing
+      const ring = getBarracksRing(baseHere) || [];
+      const openDoors = ring.filter((cell) => state.walls[cell.r][cell.c] === 0);
+      let bestExit = null;
+      let bestExitScore = -Infinity;
+      for (const m of moves) {
+        const distFromBase = manhattan(m.r, m.c, baseHere.r, baseHere.c);
+        // Must leave the base cell and ideally stand right outside the door (distance 1 from door, distance 2 from base)
+        let score = 155;
+        if (distFromBase === 2) score += 26;
+        else if (distFromBase === 1) score += 10;
+        else score -= (distFromBase - 2) * 14; // Don't sprint far away before resealing!
+        if (openDoors.length === 1) {
+          const distToDoor = manhattan(m.r, m.c, openDoors[0].r, openDoors[0].c);
+          if (distToDoor === 1 && distFromBase >= 2) score += 30;
+        }
+        const dEnemy = manhattan(m.r, m.c, oppHq.r, oppHq.c);
+        score -= dEnemy * 0.8;
+        if (score > bestExitScore) {
+          bestExitScore = score;
+          bestExit = m;
+        }
+      }
+      if (bestExit) {
+        pushCandidate(bestExitScore, {
+          type: 'move',
+          unitId: unit.id,
+          r: bestExit.r,
+          c: bestExit.c,
+        });
+      }
+    }
+  }
+
+  // 3c. Reseal any base that is missing only 1 wall to become a ready Barracks!
+  for (const base of state.bases) {
+    if (base.type === 'hq' && base.owner !== aiPlayer) continue;
+    if (base.id === aiHq.id && renovateHq) continue; // Don't reseal as barracks if renovating HQ to Tank Factory
+    if (getUnitAt(state, base.r, base.c)) continue; // Don't lock a unit inside!
+
+    const ring = getBarracksRing(base);
+    if (!ring) continue;
+    const missing = ring.filter((cell) => state.walls[cell.r][cell.c] !== aiPlayer);
+    if (missing.length === 1 && state.walls[missing[0].r][missing[0].c] === 0) {
+      const gap = missing[0];
+      const isUrgentHq = urgentHqGap && base.id === aiHq.id;
+      for (const unit of myUnits) {
+        if (unit.type !== 'soldier') continue;
+        const plan = planWalkAndAct(state, unit, 'build', gap.r, gap.c);
+        // CRITICAL: never step back INSIDE the base to seal the door and trap yourself!
+        if (plan && !(plan.standR === base.r && plan.standC === base.c)) {
+          const baseScore = isUrgentHq ? 520 : (base.id === aiHq.id ? 210 : 175);
+          pushCandidate(baseScore - plan.totalCost * 4, {
+            type: 'walk_and_act',
+            unitId: unit.id,
+            action: 'build',
+            r: gap.r,
+            c: gap.c,
+            isVolley: false,
+          });
+        }
+      }
+    }
+  }
+
+  // ==================== 4. TACTICAL HQ -> TANK FACTORY RENOVATION ====================
+  if (renovateHq && hqBlueprint) {
+    const bp = hqBlueprint;
+    const outerMissing = bp.wallCells.filter((c) => state.walls[c.r][c.c] === 0);
+    if (outerMissing.length > 0) {
+      for (const gap of outerMissing) {
+        for (const unit of myUnits) {
+          if (unit.type !== 'soldier') continue;
+          const plan = planWalkAndAct(state, unit, 'build', gap.r, gap.c);
+          if (
+            plan &&
+            !(plan.standR === aiHq.r && plan.standC === aiHq.c) &&
+            !(plan.standR === bp.extCell.r && plan.standC === bp.extCell.c)
+          ) {
+            const builderBonus = unit.id === hqBuilderId ? 25 : 0;
+            pushCandidate(260 + builderBonus - plan.totalCost * 4, {
+              type: 'walk_and_act',
+              unitId: unit.id,
+              action: 'build',
+              r: gap.r,
+              c: gap.c,
+              isVolley: false,
+            });
+          }
+        }
+      }
+    } else if (state.walls[bp.extCell.r][bp.extCell.c] === aiPlayer) {
+      for (const unit of myUnits) {
+        if (unit.type !== 'soldier') continue;
+        const plan = planWalkAndAct(state, unit, 'destroy', bp.extCell.r, bp.extCell.c);
+        if (plan) {
+          pushCandidate(280 - plan.totalCost * 4, {
+            type: 'walk_and_act',
+            unitId: unit.id,
+            action: 'destroy',
+            r: bp.extCell.r,
+            c: bp.extCell.c,
+            isVolley: false,
+          });
+        }
+      }
+    }
+  }
+
+  // ==================== 5. EXPANSION (BUILD NEUTRAL BARRACKS) & SIEGE WALL-BUILDING ====================
+  const mySoldierCount = myUnits.filter((u) => u.type === 'soldier').length;
+  const totalFacilities = barracks.length + factories.length;
+  // Once AI already has >=2 facilities (e.g. HQ + 1 neutral barracks), stop chasing a 3rd neutral base
+  // and focus on sieging and destroying the enemy HQ!
+  const enoughFacilitiesToSiege = totalFacilities >= 2 && !isOutnumbered;
+  const wantExpand =
+    !enoughFacilitiesToSiege && (
+      Boolean(committedNeutral) ||
+      isOutnumbered ||
+      (difficulty === 'easy' && (easyPlan === 'expand' || mySoldierCount >= 2)) ||
+      (difficulty === 'tactical' && !behavior.isPlayerRushing)
+    );
+
+  const expansionTarget = (!enoughFacilitiesToSiege && committedNeutral) || (wantExpand
+    ? pickExpansionBase(state, aiPlayer, behavior.contestedNeutral)
+    : null);
+
+  if (expansionTarget) {
+    const ring = getBarracksRing(expansionTarget);
+    if (ring) {
+      const existingWalls = ring.filter((c) => state.walls[c.r][c.c] === aiPlayer).length;
+      const isCommitted = Boolean(committedNeutral && expansionTarget.id === committedNeutral.id);
+      const progressBonus = existingWalls * 16 + (existingWalls >= 5 ? 30 : 0) + (isCommitted ? 45 : 0);
+      const isCenterBase = expansionTarget.r === 5 && expansionTarget.c === 5;
+      const centerBonus = isCenterBase ? 12 : 0;
+      const recoverBonus = isOutnumbered ? 28 : 0;
+
+      const unitInsideExp = getUnitAt(state, expansionTarget.r, expansionTarget.c);
+      const wouldTrapTeammate = existingWalls >= 7 && unitInsideExp && unitInsideExp.owner === aiPlayer;
+
+      for (const cell of ring) {
+        if (state.walls[cell.r][cell.c] === 0 && !wouldTrapTeammate) {
+          for (const unit of myUnits) {
+            if (unit.type !== 'soldier') continue;
+            const plan = planWalkAndAct(state, unit, 'build', cell.r, cell.c);
+            if (plan && !(plan.standR === expansionTarget.r && plan.standC === expansionTarget.c)) {
+              const contestBonus = behavior.contestedNeutral?.id === expansionTarget.id ? 22 : 0;
+              const builderBonus = unit.id === neutralBuilderId ? 25 : 0;
+              pushCandidate(135 + progressBonus + centerBonus + contestBonus + recoverBonus + builderBonus - plan.totalCost * 4, {
+                type: 'walk_and_act',
+                unitId: unit.id,
+                action: 'build',
+                r: cell.r,
+                c: cell.c,
+                isVolley: false,
+              });
+            }
+          }
+        } else if (state.walls[cell.r][cell.c] === opp) {
+          for (const unit of myUnits) {
+            const plan = planWalkAndAct(state, unit, 'destroy', cell.r, cell.c);
+            if (plan) {
+              pushCandidate(140 + progressBonus - plan.totalCost * 4, {
+                type: 'walk_and_act',
+                unitId: unit.id,
+                action: 'destroy',
+                r: cell.r,
+                c: cell.c,
+                isVolley: false,
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Siege enemy HQ walls: whenever NOT outnumbered (and extra aggressive once we have >=2 facilities or >=3 units!)
+  const siegePlan = !isOutnumbered ? getHqSiegePlan(state, aiPlayer) : null;
+  const siegeUrgeBonus = (enoughFacilitiesToSiege || myUnits.length >= 3) ? 40 : 0;
+  if (siegePlan) {
+    if (siegePlan.kind === 'breach') {
+      for (const unit of myUnits) {
+        if (difficulty === 'tactical' && isHqGuardianTank(state, unit, aiPlayer, config)) continue;
+        const plan = planWalkAndAct(state, unit, 'destroy', siegePlan.wallCell.r, siegePlan.wallCell.c);
+        if (plan) {
+          pushCandidate(260 + siegeUrgeBonus - plan.totalCost * 4, {
+            type: 'walk_and_act',
+            unitId: unit.id,
+            action: 'destroy',
+            r: siegePlan.wallCell.r,
+            c: siegePlan.wallCell.c,
+            isVolley: false,
+          });
+        }
+      }
+    } else if (siegePlan.kind === 'siege_build') {
+      for (const bCell of siegePlan.buildCells) {
+        // Skip only if an enemy is right next to this specific siege wall spot
+        const enemyBlockingSpot = oppUnits.some((e) => manhattan(e.r, e.c, bCell.r, bCell.c) <= 1);
+        if (enemyBlockingSpot) continue;
+        for (const unit of myUnits) {
+          if (unit.type !== 'soldier') continue;
+          const enemyRightHere = oppUnits.some((e) => manhattan(e.r, e.c, unit.r, unit.c) <= 1);
+          if (enemyRightHere) continue;
+          const plan = planWalkAndAct(state, unit, 'build', bCell.r, bCell.c);
+          if (plan) {
+            const siegeScore = 180 + siegeUrgeBonus + siegePlan.friendlyCount * 18 - plan.totalCost * 4;
+            pushCandidate(siegeScore, {
+              type: 'walk_and_act',
+              unitId: unit.id,
+              action: 'build',
+              r: bCell.r,
+              c: bCell.c,
+              isVolley: false,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // Also allow assault tanks (or soldiers if already holding wall majority) to break any enemy HQ wall
+  const oppHqRing = getBarracksRing(oppHq) || [];
+  for (const wCell of oppHqRing) {
+    if (state.walls[wCell.r][wCell.c] !== opp) continue;
+    for (const unit of myUnits) {
+      if (difficulty === 'tactical' && isHqGuardianTank(state, unit, aiPlayer, config)) continue;
+      const plan = planWalkAndAct(state, unit, 'destroy', wCell.r, wCell.c);
+      if (plan) {
+        pushCandidate(145 - plan.totalCost * 5, {
+          type: 'walk_and_act',
+          unitId: unit.id,
+          action: 'destroy',
+          r: wCell.r,
+          c: wCell.c,
+          isVolley: false,
+        });
+      }
+    }
+  }
+
+  // ==================== 6. STRATEGIC MOVEMENT ====================
+  const otherMovableUnitsExist = (excludeId) =>
+    myUnits.some((u) => {
+      if (u.id === excludeId) return false;
+      if (difficulty === 'tactical' && isHqGuardianTank(state, u, aiPlayer, config)) return false;
+      return getMoveTargets(state, u).length > 0;
+    });
+
+  for (const unit of myUnits) {
+    if (difficulty === 'tactical' && isHqGuardianTank(state, unit, aiPlayer, config)) continue;
+
+    const moves = getMoveTargets(state, unit);
+    if (moves.length === 0) continue;
+
+    // Survival rule: if AI has NO enclosed barracks and this soldier is assigned to reseal HQ,
+    // if ALREADY parked right next to the gap (dGap === 1) and other units can move, DON'T move this builder!
+    if (urgentHqGap && unit.id === resealSoldierId) {
+      const curDist = manhattan(unit.r, unit.c, urgentHqGap.r, urgentHqGap.c);
+      if (curDist === 1 && otherMovableUnitsExist(unit.id)) {
+        continue; // Stay parked on the repair spot; let other units use remaining AP!
+      }
+      let bestHover = null;
+      let bestHoverScore = -Infinity;
+      for (const m of moves) {
+        if (m.r === aiHq.r && m.c === aiHq.c) continue;
+        if (m.r === urgentHqGap.r && m.c === urgentHqGap.c) continue;
+        const dGap = manhattan(m.r, m.c, urgentHqGap.r, urgentHqGap.c);
+        let score = 140 - dGap * 22;
+        if (dGap === 1) score += 45;
+        if (score > bestHoverScore) {
+          bestHoverScore = score;
+          bestHover = m;
+        }
+      }
+      if (bestHover) {
+        pushCandidate(bestHoverScore, {
+          type: 'move',
+          unitId: unit.id,
+          r: bestHover.r,
+          c: bestHover.c,
+        });
+      }
+      continue;
+    }
+
+    // Dedicated HQ Tank Factory builder: if ALREADY parked next to nextGap (dist === 1) and other units can move, stay put!
+    if (renovateHq && hqBlueprint && unit.id === hqBuilderId) {
+      const nextGap = hqBlueprint.wallCells.find((c) => state.walls[c.r][c.c] === 0);
+      if (nextGap) {
+        if (manhattan(unit.r, unit.c, nextGap.r, nextGap.c) === 1 && otherMovableUnitsExist(unit.id)) {
+          continue;
+        }
+        let bestPos = null;
+        let bestPosScore = -Infinity;
+        for (const m of moves) {
+          if (m.r === aiHq.r && m.c === aiHq.c) continue;
+          if (m.r === hqBlueprint.extCell.r && m.c === hqBlueprint.extCell.c) continue;
+          if (m.r === nextGap.r && m.c === nextGap.c) continue;
+          const dGap = manhattan(m.r, m.c, nextGap.r, nextGap.c);
+          let score = 145 - dGap * 22;
+          if (dGap === 1) score += 40;
+          if (score > bestPosScore) {
+            bestPosScore = score;
+            bestPos = m;
+          }
+        }
+        if (bestPos) {
+          pushCandidate(bestPosScore, { type: 'move', unitId: unit.id, r: bestPos.r, c: bestPos.c });
+          continue;
+        }
+      }
+    }
+
+    // Dedicated Neutral Barracks builder: if ALREADY parked next to nextGap (dist === 1) and other units can move, stay put!
+    if (!enoughFacilitiesToSiege && committedNeutral && unit.id === neutralBuilderId) {
+      const ring = getBarracksRing(committedNeutral) || [];
+      const nextGap = ring.find((c) => state.walls[c.r][c.c] === 0);
+      if (nextGap) {
+        if (manhattan(unit.r, unit.c, nextGap.r, nextGap.c) === 1 && otherMovableUnitsExist(unit.id)) {
+          continue;
+        }
+        let bestPos = null;
+        let bestPosScore = -Infinity;
+        for (const m of moves) {
+          if (m.r === committedNeutral.r && m.c === committedNeutral.c) continue;
+          if (m.r === nextGap.r && m.c === nextGap.c) continue;
+          const dGap = manhattan(m.r, m.c, nextGap.r, nextGap.c);
+          let score = 130 - dGap * 20;
+          if (dGap === 1) score += 35;
+          if (score > bestPosScore) {
+            bestPosScore = score;
+            bestPos = m;
+          }
+        }
+        if (bestPos) {
+          pushCandidate(bestPosScore, { type: 'move', unitId: unit.id, r: bestPos.r, c: bestPos.c });
+          continue;
+        }
+      }
+    }
+
+    // Pick strategic destination for this unit
+    let goalR = oppHq.r;
+    let goalC = oppHq.c;
+
+    if (isOutnumbered && expansionTarget && unit.type === 'soldier') {
+      // Outnumbered: pull back to develop neutral base instead of suiciding!
+      goalR = expansionTarget.r;
+      goalC = expansionTarget.c;
+    } else if (difficulty === 'tactical' && behavior.isPlayerRushing && behavior.nearestInvader) {
+      goalR = behavior.nearestInvader.r;
+      goalC = behavior.nearestInvader.c;
+    } else if (renovateHq && unit.type === 'soldier' && manhattan(unit.r, unit.c, aiHq.r, aiHq.c) <= 4) {
+      const bp = getTankFactoryBlueprint(state, aiHq, aiPlayer);
+      const nextGap = bp?.wallCells.find((c) => state.walls[c.r][c.c] === 0);
+      if (nextGap) {
+        goalR = nextGap.r;
+        goalC = nextGap.c;
+      }
+    } else if (siegePlan && siegePlan.kind === 'siege_build' && unit.type === 'soldier' && !isOutnumbered) {
+      goalR = siegePlan.standCell.r;
+      goalC = siegePlan.standCell.c;
+    } else if (expansionTarget && unit.type === 'soldier') {
+      goalR = expansionTarget.r;
+      goalC = expansionTarget.c;
+    } else if (oppUnits.length > 0) {
+      // Closest enemy unit or enemy HQ
+      let closest = oppUnits[0];
+      let minD = manhattan(unit.r, unit.c, closest.r, closest.c);
+      for (const e of oppUnits) {
+        const d = manhattan(unit.r, unit.c, e.r, e.c);
+        if (d < minD) {
+          minD = d;
+          closest = e;
+        }
+      }
+      if (minD < manhattan(unit.r, unit.c, oppHq.r, oppHq.c)) {
+        goalR = closest.r;
+        goalC = closest.c;
+      }
+    }
+
+    const curDist = manhattan(unit.r, unit.c, goalR, goalC);
+    let bestMove = null;
+    let bestMoveScore = -Infinity;
+
+    for (const m of moves) {
+      const nextDist = manhattan(m.r, m.c, goalR, goalC);
+      const gain = curDist - nextDist;
+      let score = 40 + gain * 14 - nextDist * 1.5;
+      // Avoid stepping onto own empty barracks cell when outside
+      const mBase = getBaseAt(state, m.r, m.c);
+      if (mBase && mBase.id === aiHq.id) score -= 25;
+      if (score > bestMoveScore) {
+        bestMoveScore = score;
+        bestMove = m;
+      }
+    }
+
+    if (bestMove) {
+      pushCandidate(bestMoveScore, {
+        type: 'move',
+        unitId: unit.id,
+        r: bestMove.r,
+        c: bestMove.c,
+      });
+    }
+  }
+
+  // Safety fallback: if no candidate was picked (e.g. only HQ Guardian Tank has moves left),
+  // pick any legal move/attack so AI never stalls a turn.
+  if (candidates.length === 0) {
+    for (const unit of myUnits) {
+      const atk = getUnitAttackTargets(state, unit)[0];
+      if (atk) return { type: 'attack', unitId: unit.id, r: atk.r, c: atk.c, isVolley: false };
+      const mv = getMoveTargets(state, unit)[0];
+      if (mv) return { type: 'move', unitId: unit.id, r: mv.r, c: mv.c };
+    }
+    return null;
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates[0].action;
+}
+
+  // ===== main.js =====
+
+
+
+
+
+const SAVE_KEY = 'wall_tactics_save_v1';
+const REPLAY_LIB_KEY = 'wall_tactics_replay_library_v1';
+
+// ==================== UI STATE ====================
+let state = createInitialState();
+let lang = 'zh';
+let t = createTranslator(lang);
+
+let gameConfig = {
+  mode: 'pvp',          // 'pvp' | 'pve'
+  difficulty: 'tactical', // 'easy' | 'tactical'
+  humanPlayer: 1,       // 1 | 2
+  easyPlan: 'rush',     // 'rush' | 'expand' (rolled per match for Easy AI)
+};
+
+let selectedCell = null;     // { r, c }
+let actionMode = null;       // null | 'move' | 'build' | 'destroy' | 'attack' | 'volley'
+let isRollingAnim = false;
+let diceHoldState = null;    // null | { roll, skipped }
+let isMovingAnim = false;
+let animatingUnitId = null;
+let hitFlashKey = null;
+let toastTimer = null;
+let autoSkipTimer = null;
+let diceCloseTimer = null;
+let aiStepTimer = null;
+
+// Replay recording & playback state
+let currentReplay = createReplayLog({ ...gameConfig });
+let isReplayMode = false;
+let replayFrames = [];
+let replayIndex = 0;
+let replayPlaying = false;
+let replaySpeed = 1; // 1 | 2 | 4
+let replayTimer = null;
+
+// ==================== DOM REFS ====================
+const elBoardTopBar = document.getElementById('board-top-bar');
+const elTopPlayerDot = document.getElementById('top-player-dot');
+const elTopPlayerLabel = document.getElementById('top-player-label');
+const elApLabel = document.getElementById('ui-ap-label');
+const elApPips = document.getElementById('ui-ap-pips');
+const elApValue = document.getElementById('ui-ap-value');
+
+const elCoordTop = document.getElementById('coord-top');
+const elCoordLeft = document.getElementById('coord-left');
+const elBoard = document.getElementById('board-grid');
+const elMoveAnimLayer = document.getElementById('move-anim-layer');
+const elHintBar = document.getElementById('action-hint-bar');
+
+const elDiceOverlay = document.getElementById('dice-overlay');
+const elDiceModalCard = document.getElementById('dice-modal-card');
+const elDiceTurnTag = document.getElementById('dice-turn-tag');
+const elDiceTurnTitle = document.getElementById('dice-turn-title');
+const elDiceBox = document.getElementById('dice-box');
+const elDicePromptText = document.getElementById('dice-prompt-text');
+const btnRoll = document.getElementById('btn-roll');
+
+const elTitle = document.getElementById('ui-title');
+const elSubtitle = document.getElementById('ui-subtitle');
+const elTurnPill = document.getElementById('ui-turn-pill');
+const btnExportReplayHeader = document.getElementById('btn-export-replay');
+const btnMute = document.getElementById('btn-mute');
+const btnLang = document.getElementById('btn-lang');
+
+const elReplayBar = document.getElementById('replay-bar');
+const btnRepStart = document.getElementById('btn-rep-start');
+const btnRepPrev = document.getElementById('btn-rep-prev');
+const btnRepPlay = document.getElementById('btn-rep-play');
+const btnRepNext = document.getElementById('btn-rep-next');
+const btnRepSpeed = document.getElementById('btn-rep-speed');
+const elReplaySlider = document.getElementById('replay-slider');
+const elReplayStepText = document.getElementById('replay-step-text');
+const btnRepExit = document.getElementById('btn-rep-exit');
+
+const cardP1 = document.getElementById('card-p1');
+const cardP2 = document.getElementById('card-p2');
+const p1Name = document.getElementById('p1-name');
+const p2Name = document.getElementById('p2-name');
+const p1HqHp = document.getElementById('p1-hq-hp');
+const p2HqHp = document.getElementById('p2-hq-hp');
+const p1HqBar = document.getElementById('p1-hq-bar');
+const p2HqBar = document.getElementById('p2-hq-bar');
+const p1Metrics = document.getElementById('p1-metrics');
+const p2Metrics = document.getElementById('p2-metrics');
+
+const btnProdSoldier = document.getElementById('btn-prod-soldier');
+const btnProdTank = document.getElementById('btn-prod-tank');
+const elIconProdSoldier = document.getElementById('icon-prod-soldier');
+const elIconProdTank = document.getElementById('icon-prod-tank');
+const elProdSoldierLabel = document.getElementById('ui-prod-soldier-label');
+const elProdTankLabel = document.getElementById('ui-prod-tank-label');
+const elProdSoldierBadge = document.getElementById('ui-prod-soldier-badge');
+const elProdTankBadge = document.getElementById('ui-prod-tank-badge');
+
+const elSelTitle = document.getElementById('ui-selection-title');
+const elSelBody = document.getElementById('selection-body');
+const elUnitActions = document.getElementById('unit-actions');
+
+const elLogTitle = document.getElementById('ui-log-title');
+const elLogList = document.getElementById('log-list');
+
+const btnSave = document.getElementById('btn-save');
+const btnLoad = document.getElementById('btn-load');
+const btnExport = document.getElementById('btn-export');
+const btnImport = document.getElementById('btn-import');
+const btnRule = document.getElementById('btn-rule');
+const btnReset = document.getElementById('btn-reset');
+const inputImportFile = document.getElementById('import-file');
+
+const modalMode = document.getElementById('mode-modal');
+const elModeTitle = document.getElementById('ui-mode-title');
+const btnModeLang = document.getElementById('btn-mode-lang');
+const btnChoicePvp = document.getElementById('choice-pvp');
+const btnChoicePve = document.getElementById('choice-pve');
+const elModePvp = document.getElementById('ui-mode-pvp');
+const elModePvpDesc = document.getElementById('ui-mode-pvp-desc');
+const elModePve = document.getElementById('ui-mode-pve');
+const elModePveDesc = document.getElementById('ui-mode-pve-desc');
+const elPveOptions = document.getElementById('pve-options');
+const elModeDiffLabel = document.getElementById('ui-mode-diff-label');
+const btnDiffEasy = document.getElementById('diff-easy');
+const btnDiffTactical = document.getElementById('diff-tactical');
+const elDiffEasy = document.getElementById('ui-diff-easy');
+const elDiffEasyDesc = document.getElementById('ui-diff-easy-desc');
+const elDiffTactical = document.getElementById('ui-diff-tactical');
+const elDiffTacticalDesc = document.getElementById('ui-diff-tactical-desc');
+const elModeSideLabel = document.getElementById('ui-mode-side-label');
+const btnSideBlue = document.getElementById('side-blue');
+const btnSideRed = document.getElementById('side-red');
+const elSideBlue = document.getElementById('ui-side-blue');
+const elSideRed = document.getElementById('ui-side-red');
+const btnStartMatch = document.getElementById('btn-start-match');
+const btnWatchReplay = document.getElementById('btn-watch-replay');
+const inputReplayFile = document.getElementById('replay-file-input');
+
+const modalReplayList = document.getElementById('replay-list-modal');
+const elReplayListTitle = document.getElementById('ui-replay-list-title');
+const btnReplayImport = document.getElementById('btn-replay-import');
+const btnCloseReplayList = document.getElementById('btn-close-replay-list');
+const elReplayMySection = document.getElementById('ui-replay-my-section');
+const elReplayMyItems = document.getElementById('replay-my-items');
+const elReplayTestSection = document.getElementById('ui-replay-test-section');
+const elReplayTestItems = document.getElementById('replay-test-items');
+
+const modalSaveReplay = document.getElementById('save-replay-modal');
+const elSaveReplayTitle = document.getElementById('ui-save-replay-title');
+const elSaveReplayLabel = document.getElementById('ui-save-replay-label');
+const inputSaveReplayName = document.getElementById('save-replay-input');
+const btnCloseSaveReplay = document.getElementById('btn-close-save-replay');
+const btnConfirmSaveReplay = document.getElementById('btn-confirm-save-replay');
+
+const modalRules = document.getElementById('rules-modal');
+const elRulesTitle = document.getElementById('ui-rules-title');
+const elRulesContent = document.getElementById('ui-rules-content');
+const btnCloseRules = document.getElementById('btn-close-rules');
+
+const modalVictory = document.getElementById('victory-modal');
+const elVictoryTitle = document.getElementById('ui-victory-title');
+const elVictoryDesc = document.getElementById('ui-victory-desc');
+const btnVictoryReplay = document.getElementById('btn-victory-replay');
+const btnVictoryExportReplay = document.getElementById('btn-victory-export-replay');
+const btnPlayAgain = document.getElementById('btn-play-again');
+
+const elToast = document.getElementById('toast');
+
+// ==================== SVG ICONS (1.1 REDESIGN) ====================
+function getDiceSvg(val) {
+  const pipsMap = {
+    1: [[24, 24]],
+    2: [[14, 14], [34, 34]],
+    3: [[14, 14], [24, 24], [34, 34]],
+    4: [[14, 14], [34, 14], [14, 34], [34, 34]],
+    5: [[14, 14], [34, 14], [24, 24], [14, 34], [34, 34]],
+    6: [[14, 12], [34, 12], [14, 24], [34, 24], [14, 36], [34, 36]],
+  };
+  if (!val) {
+    return `<svg viewBox="0 0 48 48" width="76" height="76">
+      <text x="24" y="33" text-anchor="middle" font-size="26" font-weight="900" fill="#64748b">?</text>
+    </svg>`;
+  }
+  const dots = (pipsMap[val] || [])
+    .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="4.6" fill="${val === 1 || val === 6 ? '#dc2626' : '#0f172a'}" />`)
+    .join('');
+  return `<svg viewBox="0 0 48 48" width="80" height="80">${dots}</svg>`;
+}
+
+/** Realistic flat-tactical brick/fortress wall SVG */
+function getWallSvg(owner) {
+  const palette = owner === 1
+    ? { base: '#2563eb', top: '#60a5fa', dark: '#1e3a8a', mortar: '#bfdbfe' }
+    : { base: '#dc2626', top: '#f87171', dark: '#7f1d1d', mortar: '#fecaca' };
+
+  return `<svg viewBox="0 0 36 36" fill="none">
+    <!-- Battlement top teeth -->
+    <rect x="2" y="3" width="8" height="5" rx="1" fill="${palette.top}"/>
+    <rect x="14" y="3" width="8" height="5" rx="1" fill="${palette.top}"/>
+    <rect x="26" y="3" width="8" height="5" rx="1" fill="${palette.top}"/>
+    <!-- Main fortress body -->
+    <rect x="2" y="7" width="32" height="26" rx="2.5" fill="${palette.base}"/>
+    <!-- Bottom shadow ledge -->
+    <rect x="2" y="29" width="32" height="4" rx="1.5" fill="${palette.dark}" fill-opacity="0.65"/>
+    <!-- Brick mortar lines -->
+    <line x1="2" y1="14.5" x2="34" y2="14.5" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="2" y1="22" x2="34" y2="22" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="12" y1="7" x2="12" y2="14.5" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="24" y1="7" x2="24" y2="14.5" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="18" y1="14.5" x2="18" y2="22" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="11" y1="22" x2="11" y2="29" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <line x1="25" y1="22" x2="25" y2="29" stroke="${palette.mortar}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Outer crisp border -->
+    <rect x="2.5" y="7.5" width="31" height="25" rx="2" stroke="${palette.dark}" stroke-opacity="0.45" stroke-width="1"/>
+  </svg>`;
+}
+
+/** Clean round soldier head + helmet icon */
+const SVG_SOLDIER_HEAD = `<svg class="unit-svg" viewBox="0 0 24 24" fill="currentColor">
+  <!-- Helmet dome -->
+  <path d="M5.5 11.5C5.5 7.4 8.4 4.5 12 4.5s6.5 2.9 6.5 7H5.5z"/>
+  <!-- Helmet brim -->
+  <rect x="4.5" y="10.8" width="15" height="2" rx="1"/>
+  <!-- Face -->
+  <path d="M7.5 12.8h9v1.5c0 2.5-2 4.5-4.5 4.5s-4.5-2-4.5-4.5v-1.5z" fill-opacity="0.88"/>
+  <!-- Minimal tactical eyes -->
+  <circle cx="10.2" cy="14.6" r="0.85" fill="#0f172a"/>
+  <circle cx="13.8" cy="14.6" r="0.85" fill="#0f172a"/>
+</svg>`;
+
+/** Refined tactical tank icon */
+const SVG_TANK = `<svg class="unit-svg" viewBox="0 0 24 24" fill="currentColor">
+  <!-- Main barrel -->
+  <rect x="13" y="8.2" width="9" height="2.4" rx="1"/>
+  <rect x="20.4" y="7.6" width="2" height="3.6" rx="0.6"/>
+  <!-- Turret -->
+  <path d="M6.5 12.5V9.5c0-1.4 1.1-2.5 2.5-2.5h4.2c1.4 0 2.5 1.1 2.5 2.5v3H6.5z"/>
+  <!-- Armored hull & tracks -->
+  <rect x="2.5" y="12.5" width="18" height="6.2" rx="3.1"/>
+  <!-- Road wheels -->
+  <circle cx="6.2" cy="15.6" r="1.35" fill="#0f172a" fill-opacity="0.5"/>
+  <circle cx="11.5" cy="15.6" r="1.35" fill="#0f172a" fill-opacity="0.5"/>
+  <circle cx="16.8" cy="15.6" r="1.35" fill="#0f172a" fill-opacity="0.5"/>
+</svg>`;
+
+function getBaseSvg(type, owner) {
+  const color = type === 'neutral' ? '#d97706' : owner === 1 ? '#2563eb' : '#dc2626';
+  if (type === 'hq') {
+    return `<svg class="base-icon" viewBox="0 0 24 24" fill="${color}">
+      <path d="M12 2L4 6v6c0 5 3.4 9.5 8 10.8 4.6-1.3 8-5.8 8-10.8V6l-8-4zm0 4.2l4 2V12c0 2.9-1.7 5.7-4 6.8-2.3-1.1-4-3.9-4-6.8V8.2l4-2z"/>
+    </svg>`;
+  }
+  return `<svg class="base-icon" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2">
+    <polygon points="12,3 21,12 12,21 3,12" fill="${color}" fill-opacity="0.18"/>
+    <circle cx="12" cy="12" r="2.6" fill="${color}"/>
+  </svg>`;
+}
+
+function buildUnitTokenHtml(unit, hiddenForAnim = false) {
+  const hpRatio = unit.hp / unit.maxHp;
+  const hpCls = hpRatio <= 0.35 ? 'low' : hpRatio <= 0.65 ? 'mid' : '';
+  return `
+    <div class="unit-token ${unit.type} p${unit.owner} ${hiddenForAnim ? 'hidden-for-anim' : ''}">
+      <span class="unit-hp-num">${unit.hp}</span>
+      ${unit.type === 'soldier' ? SVG_SOLDIER_HEAD : SVG_TANK}
+      <div class="unit-hp-bar">
+        <div class="unit-hp-fill ${hpCls}" style="width:${Math.max(0, hpRatio * 100)}%"></div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== HELPERS ====================
+function getAiPlayer() {
+  if (gameConfig.mode !== 'pve') return null;
+  return gameConfig.humanPlayer === 1 ? 2 : 1;
+}
+
+function isModeModalOpen() {
+  return !modalMode.classList.contains('hidden');
+}
+
+function isAiTurn() {
+  if (isReplayMode) return false;
+  const aiP = getAiPlayer();
+  return Boolean(aiP && state.currentPlayer === aiP && state.phase !== 'GAME_OVER' && !isModeModalOpen());
+}
+
+function recordReplayAction(action) {
+  if (isReplayMode) return;
+  currentReplay.actions.push(action);
+}
+
+function playerName(p) {
+  const base = p === 1 ? t('player1') : t('player2');
+  if (gameConfig.mode === 'pve' && p === getAiPlayer()) {
+    const tag = gameConfig.difficulty === 'easy' ? t('aiTagEasy') : t('aiTagTactical');
+    return `${base.replace(/\s*\(P[12]\)/, '')} (${tag})`;
+  }
+  return base;
+}
+
+function unitTypeName(type) {
+  return type === 'soldier' ? t('soldiers') : t('tanks');
+}
+
+function showToast(msg) {
+  elToast.textContent = msg;
+  elToast.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => elToast.classList.add('hidden'), 2200);
+}
+
+function clearPendingTimers() {
+  clearTimeout(autoSkipTimer);
+  clearTimeout(diceCloseTimer);
+  clearTimeout(aiStepTimer);
+  clearInterval(replayTimer);
+  aiStepTimer = null;
+  replayTimer = null;
+  replayPlaying = false;
+  diceHoldState = null;
+}
+
+function getSelectedUnit() {
+  if (!selectedCell) return null;
+  return getUnitAt(state, selectedCell.r, selectedCell.c);
+}
+
+function getActiveHighlights() {
+  const map = new Map();
+  const unit = getSelectedUnit();
+  if (!unit || state.phase !== 'ACTION' || unit.owner !== state.currentPlayer || isMovingAnim) {
+    return map;
+  }
+
+  if (actionMode === null || actionMode === 'move') {
+    for (const tgt of getMoveTargets(state, unit)) {
+      map.set(`${tgt.r},${tgt.c}`, { mode: 'move', cost: tgt.cost });
+    }
+    if (actionMode === null) {
+      for (const tgt of getUnitAttackTargets(state, unit)) {
+        if (tgt.kind !== 'wall') {
+          map.set(`${tgt.r},${tgt.c}`, { mode: 'attack', cost: tgt.cost, kind: tgt.kind });
+        }
+      }
+    }
+  } else if (actionMode === 'build') {
+    for (const tgt of getBuildWallTargets(state, unit)) {
+      map.set(`${tgt.r},${tgt.c}`, { mode: 'build', cost: tgt.cost });
+    }
+  } else if (actionMode === 'destroy') {
+    for (const tgt of getDestroyWallTargets(state, unit)) {
+      map.set(`${tgt.r},${tgt.c}`, { mode: 'destroy', cost: tgt.cost });
+    }
+  } else if (actionMode === 'attack') {
+    for (const tgt of getUnitAttackTargets(state, unit)) {
+      map.set(`${tgt.r},${tgt.c}`, { mode: 'attack', cost: tgt.cost, kind: tgt.kind });
+    }
+  } else if (actionMode === 'volley') {
+    for (const tgt of getUnitAttackTargets(state, unit)) {
+      if (tgt.kind === 'wall') continue;
+      const attackers = getVolleyAttackers(state, unit.type, tgt.r, tgt.c, unit.owner);
+      if (attackers.length >= 2) {
+        map.set(`${tgt.r},${tgt.c}`, {
+          mode: 'volley',
+          cost: tgt.cost,
+          count: attackers.length,
+          dmg: attackers.length * UNIT_STATS[unit.type].attack,
+        });
+      }
+    }
+  }
+  return map;
+}
+
+function getVolleyableTargets(unit) {
+  if (!unit || state.phase !== 'ACTION' || unit.owner !== state.currentPlayer) return [];
+  return getUnitAttackTargets(state, unit).filter((tgt) => {
+    if (tgt.kind === 'wall') return false;
+    return getVolleyAttackers(state, unit.type, tgt.r, tgt.c, unit.owner).length >= 2;
+  });
+}
+
+// ==================== ANIMATIONS ====================
+function animateUnitAlongPath(unitSnapshot, path, onComplete) {
+  if (!path || path.length < 2) {
+    onComplete();
+    return;
+  }
+
+  isMovingAnim = true;
+  animatingUnitId = unitSnapshot.id;
+  if (unitSnapshot.type === 'tank') {
+    playTankMove(path.length - 1);
+  }
+  renderBoard();
+
+  elMoveAnimLayer.innerHTML = '';
+  const ghost = document.createElement('div');
+  ghost.className = 'anim-unit-ghost';
+  ghost.innerHTML = buildUnitTokenHtml(unitSnapshot, false);
+  ghost.style.transition = 'none';
+  ghost.style.transform = `translate(${path[0].c * 100}%, ${path[0].r * 100}%)`;
+  elMoveAnimLayer.appendChild(ghost);
+
+  // Force reflow before enabling smooth step transition
+  void ghost.offsetWidth;
+  ghost.style.transition = 'transform 95ms linear';
+
+  let stepIdx = 1;
+  const runNextStep = () => {
+    if (stepIdx >= path.length) {
+      elMoveAnimLayer.innerHTML = '';
+      isMovingAnim = false;
+      animatingUnitId = null;
+      onComplete();
+      return;
+    }
+    const pt = path[stepIdx];
+    ghost.style.transform = `translate(${pt.c * 100}%, ${pt.r * 100}%)`;
+    stepIdx++;
+    setTimeout(runNextStep, 98);
+  };
+
+  requestAnimationFrame(runNextStep);
+}
+
+function triggerHitFlash(r, c) {
+  hitFlashKey = `${r},${c}`;
+  renderBoard();
+  setTimeout(() => {
+    hitFlashKey = null;
+  }, 240);
+}
+
+// ==================== RENDERING ====================
+function initCoords() {
+  elCoordTop.innerHTML = '';
+  elCoordLeft.innerHTML = '';
+  for (let i = 1; i <= BOARD_SIZE; i++) {
+    const topSpan = document.createElement('span');
+    topSpan.textContent = String(i);
+    elCoordTop.appendChild(topSpan);
+
+    const leftSpan = document.createElement('span');
+    leftSpan.textContent = String(i);
+    elCoordLeft.appendChild(leftSpan);
+  }
+}
+
+function renderBoardTopBar() {
+  elBoardTopBar.className = `board-top-bar p${state.currentPlayer}`;
+  elTopPlayerDot.className = `player-dot p${state.currentPlayer}`;
+  elTopPlayerLabel.textContent = isAiTurn()
+    ? `${playerName(state.currentPlayer)} · ${t('aiThinking')}`
+    : playerName(state.currentPlayer);
+  elApLabel.textContent = t('ap');
+
+  const apCount = state.phase === 'ROLL' ? 0 : state.ap;
+  elApValue.textContent = state.phase === 'ROLL' ? '-' : String(apCount);
+
+  elApPips.innerHTML = '';
+  for (let i = 1; i <= 6; i++) {
+    const pip = document.createElement('span');
+    pip.className = `ap-pip ${i <= apCount ? `active p${state.currentPlayer}` : ''}`;
+    elApPips.appendChild(pip);
+  }
+}
+
+function renderDiceOverlay() {
+  if (state.phase === 'GAME_OVER' || isReplayMode) {
+    elDiceOverlay.classList.add('hidden');
+    return;
+  }
+
+  const shouldShow =
+    state.phase === 'ROLL' ||
+    state.phase === 'NO_ACTION' ||
+    isRollingAnim ||
+    diceHoldState !== null;
+
+  if (!shouldShow) {
+    elDiceOverlay.classList.add('hidden');
+    return;
+  }
+
+  elDiceOverlay.classList.remove('hidden');
+  elDiceModalCard.className = `dice-modal-card p${state.currentPlayer}`;
+  elDiceTurnTag.textContent = t('turn', { n: state.turn });
+  elDiceTurnTitle.textContent = t('turnBanner', { player: playerName(state.currentPlayer) });
+
+  if (isRollingAnim) {
+    btnRoll.disabled = true;
+    elDicePromptText.className = 'dice-prompt-text';
+    elDicePromptText.textContent = t('rolling');
+  } else if (diceHoldState) {
+    btnRoll.disabled = true;
+    elDiceBox.innerHTML = getDiceSvg(diceHoldState.roll);
+    if (diceHoldState.skipped) {
+      elDicePromptText.className = 'dice-prompt-text warning';
+      elDicePromptText.textContent = t('noActionBanner', { roll: diceHoldState.roll });
+    } else {
+      elDicePromptText.className = 'dice-prompt-text';
+      elDicePromptText.textContent = t('rollResult', { roll: diceHoldState.roll });
+    }
+  } else {
+    btnRoll.disabled = isAiTurn();
+    elDiceBox.classList.remove('rolling', 'landed');
+    elDiceBox.innerHTML = getDiceSvg(null);
+    elDicePromptText.className = 'dice-prompt-text';
+    elDicePromptText.textContent = isAiTurn() ? t('aiThinking') : t('dicePrompt');
+  }
+}
+
+function renderBoard() {
+  renderBoardTopBar();
+  const highlights = getActiveHighlights();
+
+  const interiorOwner = new Map();
+  const baseFacilityMap = new Map();
+  for (const base of state.bases) {
+    const info = inspectBaseFacility(state, base);
+    if (info) {
+      baseFacilityMap.set(base.id, info);
+      for (const cell of info.interior) {
+        interiorOwner.set(`${cell.r},${cell.c}`, info.owner);
+      }
+    }
+  }
+
+  elBoard.innerHTML = '';
+  for (let r = 0; r < BOARD_SIZE; r++) {
+    for (let c = 0; c < BOARD_SIZE; c++) {
+      const cellEl = document.createElement('div');
+      cellEl.className = 'cell';
+      if ((r + c) % 2 === 1) cellEl.classList.add('checker');
+      cellEl.dataset.r = r;
+      cellEl.dataset.c = c;
+
+      const key = `${r},${c}`;
+      if (hitFlashKey === key) cellEl.classList.add('hit-flash');
+
+      const base = getBaseAt(state, r, c);
+      const wallOwner = state.walls[r][c];
+      const unit = getUnitAt(state, r, c);
+
+      if (interiorOwner.has(key)) {
+        cellEl.classList.add(`facility-interior-${interiorOwner.get(key)}`);
+      }
+
+      if (base) {
+        if (base.type === 'hq') cellEl.classList.add(`base-hq-${base.owner}`);
+        else cellEl.classList.add('base-neutral');
+
+        const marker = document.createElement('div');
+        marker.className = 'base-marker';
+        marker.innerHTML = getBaseSvg(base.type, base.owner);
+
+        if (base.type === 'hq') {
+          const pips = document.createElement('div');
+          pips.className = 'base-hp-pips';
+          for (let i = 0; i < base.maxHp; i++) {
+            const pip = document.createElement('span');
+            pip.className = `base-hp-pip ${i < base.hp ? `filled p${base.owner}` : ''}`;
+            pips.appendChild(pip);
+          }
+          marker.appendChild(pips);
+        }
+        cellEl.appendChild(marker);
+
+        const fac = baseFacilityMap.get(base.id);
+        if (fac) {
+          const tag = document.createElement('span');
+          tag.className = `facility-tag p${fac.owner}`;
+          tag.textContent = fac.kind === 'barracks' ? 'B' : 'F';
+          cellEl.appendChild(tag);
+        }
+      }
+
+      if (wallOwner) {
+        const wallWrap = document.createElement('div');
+        wallWrap.className = 'wall-svg-wrap';
+        wallWrap.innerHTML = getWallSvg(wallOwner);
+        cellEl.appendChild(wallWrap);
+      }
+
+      if (unit) {
+        const temp = document.createElement('div');
+        temp.style.display = 'contents';
+        temp.innerHTML = buildUnitTokenHtml(unit, unit.id === animatingUnitId);
+        cellEl.appendChild(temp.firstElementChild);
+      }
+
+      if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
+        cellEl.classList.add('selected');
+      }
+
+      const hl = highlights.get(key);
+      if (hl) {
+        cellEl.classList.add(`hl-${hl.mode}`);
+        const costTag = document.createElement('span');
+        costTag.className = 'cell-cost-tag';
+        costTag.textContent = hl.mode === 'volley' ? `×${hl.count} (-${hl.dmg})` : `-${hl.cost}`;
+        cellEl.appendChild(costTag);
+      }
+
+      cellEl.addEventListener('click', () => onCellClick(r, c));
+      cellEl.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        clearActionMode();
+      });
+
+      elBoard.appendChild(cellEl);
+    }
+  }
+
+  // Action hint bar
+  const selectedUnit = getSelectedUnit();
+  const isOwnActiveUnit =
+    selectedUnit &&
+    state.phase === 'ACTION' &&
+    selectedUnit.owner === state.currentPlayer &&
+    !diceHoldState &&
+    !isMovingAnim;
+
+  if (isOwnActiveUnit && actionMode) {
+    const modeLabelMap = {
+      move: t('actionMove'),
+      build: t('actionBuildWall'),
+      destroy: t('actionDestroyWall'),
+      attack: t('actionAttack'),
+      volley: t('actionVolley'),
+    };
+    elHintBar.textContent = t('hintSelectTarget', { mode: modeLabelMap[actionMode] || actionMode });
+    elHintBar.classList.remove('hidden');
+  } else if (isOwnActiveUnit) {
+    elHintBar.textContent = t('hintSmartDefault');
+    elHintBar.classList.remove('hidden');
+  } else {
+    elHintBar.classList.add('hidden');
+  }
+}
+
+function renderSidebar() {
+  elTitle.textContent = t('appTitle');
+  if (isReplayMode) {
+    elSubtitle.textContent = currentReplay.meta?.title || t('replayModeSub');
+  } else if (gameConfig.mode === 'pve') {
+    elSubtitle.textContent =
+      gameConfig.difficulty === 'easy' ? t('appSubtitlePveEasy') : t('appSubtitlePveTactical');
+  } else {
+    elSubtitle.textContent = t('appSubtitle');
+  }
+  elTurnPill.textContent = t('turn', { n: state.turn });
+  btnMute.textContent = isMuted() ? '🔇' : '🔊';
+  btnLang.textContent = t('langSwitch');
+
+  // Player cards
+  const s1 = getPlayerSummary(state, 1);
+  const s2 = getPlayerSummary(state, 2);
+
+  p1Name.textContent = playerName(1);
+  p2Name.textContent = playerName(2);
+  p1HqHp.textContent = `HP ${s1.hqHp}/${s1.hqMaxHp}`;
+  p2HqHp.textContent = `HP ${s2.hqHp}/${s2.hqMaxHp}`;
+  p1HqBar.style.width = `${(s1.hqHp / s1.hqMaxHp) * 100}%`;
+  p2HqBar.style.width = `${(s2.hqHp / s2.hqMaxHp) * 100}%`;
+
+  cardP1.classList.toggle('active', state.currentPlayer === 1 && state.phase !== 'GAME_OVER');
+  cardP2.classList.toggle('active', state.currentPlayer === 2 && state.phase !== 'GAME_OVER');
+
+  const renderMetrics = (sum) => `
+    <span class="metric-chip">${t('soldiers')} ${sum.soldiers}</span>
+    <span class="metric-chip">${t('tanks')} ${sum.tanks}</span>
+    <span class="metric-chip">${t('walls')} ${sum.walls}</span>
+    <span class="metric-chip">${t('barracks')} ${sum.barracksReady}/${sum.barracksCount}</span>
+    <span class="metric-chip">${t('tankFactory')} ${sum.factoriesReady}/${sum.factoriesCount}</span>
+  `;
+  p1Metrics.innerHTML = renderMetrics(s1);
+  p2Metrics.innerHTML = renderMetrics(s2);
+
+  // Enlarged Production Buttons with Icons
+  const curSummary = state.currentPlayer === 1 ? s1 : s2;
+  elIconProdSoldier.className = `produce-icon p${state.currentPlayer}`;
+  elIconProdTank.className = `produce-icon p${state.currentPlayer}`;
+  elIconProdSoldier.innerHTML = SVG_SOLDIER_HEAD;
+  elIconProdTank.innerHTML = SVG_TANK;
+
+  elProdSoldierLabel.textContent = t('produceSoldier');
+  elProdTankLabel.textContent = t('produceTank');
+  elProdSoldierBadge.textContent = String(curSummary.barracksReady + curSummary.factoriesReady);
+  elProdTankBadge.textContent = String(curSummary.factoriesReady);
+  btnProdSoldier.disabled = !canProduceSoldiers(state) || isMovingAnim || Boolean(diceHoldState) || isAiTurn() || isReplayMode;
+  btnProdTank.disabled = !canProduceTanks(state) || isMovingAnim || Boolean(diceHoldState) || isAiTurn() || isReplayMode;
+
+  // Selection details & actions
+  renderSelectionPanel();
+
+  // Battle log
+  elLogTitle.textContent = t('logTitle');
+  elLogList.innerHTML = state.logs
+    .map((entry) => {
+      const p = entry.params || {};
+      const resolvedParams = { ...p };
+      if (p.player) resolvedParams.player = playerName(p.player);
+      if (p.loser) resolvedParams.loser = playerName(p.loser);
+      if (p.unitType) resolvedParams.unit = unitTypeName(p.unitType);
+      if (p.targetType) resolvedParams.target = unitTypeName(p.targetType);
+
+      const cls = p.player === 1 ? 'p1' : p.player === 2 ? 'p2' : 'system';
+      return `<li class="log-item ${cls}">${t(entry.key, resolvedParams)}</li>`;
+    })
+    .join('');
+
+  // Bottom buttons
+  btnSave.textContent = t('btnSave');
+  btnLoad.textContent = t('btnLoad');
+  btnExport.textContent = t('exportJson');
+  btnImport.textContent = t('importJson');
+  btnRule.textContent = t('btnRule');
+  btnReset.textContent = t('btnReset');
+
+  // Rules modal
+  elRulesTitle.textContent = t('rulesTitle');
+  btnCloseRules.textContent = t('rulesClose');
+  elRulesContent.innerHTML = t('rulesHtml');
+
+  // Mode Select Modal text & active states
+  elModeTitle.textContent = t('modeTitle');
+  btnModeLang.textContent = t('langSwitch');
+  elModePvp.textContent = t('modePvp');
+  elModePvpDesc.textContent = t('modePvpDesc');
+  elModePve.textContent = t('modePve');
+  elModePveDesc.textContent = t('modePveDesc');
+  elModeDiffLabel.textContent = t('modeDifficulty');
+  elDiffEasy.textContent = t('diffEasy');
+  elDiffEasyDesc.textContent = t('diffEasyDesc');
+  elDiffTactical.textContent = t('diffTactical');
+  elDiffTacticalDesc.textContent = t('diffTacticalDesc');
+  elModeSideLabel.textContent = t('modeSide');
+  elSideBlue.textContent = t('sideBlue');
+  elSideRed.textContent = t('sideRed');
+  btnStartMatch.textContent = t('btnStartMatch');
+  btnWatchReplay.textContent = t('btnWatchReplay');
+  btnRepExit.textContent = t('replayExit');
+  btnVictoryReplay.textContent = t('btnReplayMatch');
+  btnVictoryExportReplay.textContent = t('btnExportReplay');
+  elReplayListTitle.textContent = t('replayListTitle');
+  btnReplayImport.textContent = t('replayBtnImport');
+  btnCloseReplayList.textContent = t('rulesClose');
+  elReplayMySection.textContent = t('replayMySection');
+  elReplayTestSection.textContent = t('replayTestSection');
+  elSaveReplayTitle.textContent = t('replaySaveTitle');
+  elSaveReplayLabel.textContent = t('replaySaveLabel');
+  btnCloseSaveReplay.textContent = t('rulesClose');
+  btnConfirmSaveReplay.textContent = t('replaySaveConfirm');
+
+  // Replay Control Bar
+  if (isReplayMode) {
+    elReplayBar.classList.remove('hidden');
+    const maxIdx = Math.max(0, replayFrames.length - 1);
+    elReplaySlider.max = String(maxIdx);
+    elReplaySlider.value = String(replayIndex);
+    elReplayStepText.textContent = `${replayIndex} / ${maxIdx}`;
+    btnRepPlay.textContent = replayPlaying ? '⏸' : '▶';
+    btnRepSpeed.textContent = `${replaySpeed}x`;
+  } else {
+    elReplayBar.classList.add('hidden');
+  }
+
+  btnChoicePvp.classList.toggle('active', gameConfig.mode === 'pvp');
+  btnChoicePve.classList.toggle('active', gameConfig.mode === 'pve');
+  elPveOptions.classList.toggle('hidden', gameConfig.mode !== 'pve');
+  btnDiffEasy.classList.toggle('active', gameConfig.difficulty === 'easy');
+  btnDiffTactical.classList.toggle('active', gameConfig.difficulty === 'tactical');
+  btnSideBlue.classList.toggle('active', gameConfig.humanPlayer === 1);
+  btnSideRed.classList.toggle('active', gameConfig.humanPlayer === 2);
+
+  // Victory modal (never show on top of Mode Select screen or Replay Mode)
+  if (state.phase === 'GAME_OVER' && state.winner && !isModeModalOpen() && !isReplayMode) {
+    elVictoryTitle.textContent = t('victoryTitle', { player: playerName(state.winner) });
+    elVictoryDesc.textContent =
+      state.winReason === 'eliminated' ? t('victoryDescEliminated') : t('victoryDesc');
+    btnPlayAgain.textContent = t('playAgain');
+    modalVictory.classList.remove('hidden');
+  } else {
+    modalVictory.classList.add('hidden');
+  }
+}
+
+function renderSelectionPanel() {
+  elSelTitle.textContent = t('selectionTitle');
+  elUnitActions.innerHTML = '';
+
+  if (!selectedCell) {
+    elSelBody.innerHTML = `<div class="sel-meta">${t('emptySelection')}</div>`;
+    return;
+  }
+
+  const { r, c } = selectedCell;
+  const coordText = t('coord', { x: c + 1, y: r + 1 });
+  const unit = getUnitAt(state, r, c);
+  const base = getBaseAt(state, r, c);
+  const wallOwner = state.walls[r][c];
+
+  if (unit) {
+    const stats = UNIT_STATS[unit.type];
+    const title = unit.type === 'soldier'
+      ? t('unitSoldier', { owner: playerName(unit.owner) })
+      : t('unitTank', { owner: playerName(unit.owner) });
+    const rangeTxt = unit.type === 'soldier' ? t('rangeSoldier') : t('rangeTank');
+
+    elSelBody.innerHTML = `
+      <div class="sel-header">
+        <span>${title}</span>
+        <span class="sel-meta">${coordText}</span>
+      </div>
+      <div class="sel-meta">
+        ${t('hpLabel')}: <strong>${unit.hp}/${unit.maxHp}</strong> ·
+        ${t('atkLabel')}: <strong>${stats.attack}</strong> ·
+        ${t('rangeLabel')}: ${rangeTxt}
+      </div>
+    `;
+
+    if (state.phase === 'ACTION' && unit.owner === state.currentPlayer) {
+      const moveList = getMoveTargets(state, unit);
+      const volleyList = getVolleyableTargets(unit);
+
+      addActionButton('move', `${t('actionMove')} (${stats.moveCost} AP)`, moveList.length === 0);
+      if (unit.type === 'soldier') {
+        addActionButton('build', t('actionBuildWall'), state.ap < 1);
+        addActionButton('destroy', t('actionDestroyWall'), state.ap < 1);
+      }
+      addActionButton('attack', `${t('actionAttack')} (${stats.attackCost} AP)`, state.ap < stats.attackCost);
+      if (volleyList.length > 0) {
+        addActionButton('volley', `${t('actionVolley')} (${stats.attackCost} AP)`, false, true);
+      }
+      if (actionMode) {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'btn btn-ghost btn-sm';
+        cancelBtn.textContent = t('actionCancel');
+        cancelBtn.onclick = clearActionMode;
+        elUnitActions.appendChild(cancelBtn);
+      }
+    }
+    return;
+  }
+
+  if (base) {
+    const baseTitle = base.type === 'hq'
+      ? t('cellHq', { owner: playerName(base.owner) })
+      : t('cellNeutral');
+    const fac = inspectBaseFacility(state, base);
+    let facText = t('facilityStatusNone');
+    if (fac) {
+      facText = fac.kind === 'barracks'
+        ? t('facilityStatusBarracks', { owner: playerName(fac.owner) })
+        : t('facilityStatusFactory', { owner: playerName(fac.owner) });
+    }
+    const hpLine = base.type === 'hq' ? `${t('hpLabel')}: <strong>${base.hp}/${base.maxHp}</strong> · ` : '';
+    elSelBody.innerHTML = `
+      <div class="sel-header">
+        <span>${baseTitle}</span>
+        <span class="sel-meta">${coordText}</span>
+      </div>
+      <div class="sel-meta">${hpLine}${facText}</div>
+    `;
+    return;
+  }
+
+  if (wallOwner) {
+    elSelBody.innerHTML = `
+      <div class="sel-header">
+        <span>${t('cellWall', { owner: playerName(wallOwner) })}</span>
+        <span class="sel-meta">${coordText}</span>
+      </div>
+    `;
+    return;
+  }
+
+  elSelBody.innerHTML = `
+    <div class="sel-header">
+      <span>${t('cellEmpty')}</span>
+      <span class="sel-meta">${coordText}</span>
+    </div>
+  `;
+}
+
+function addActionButton(mode, label, disabled, isVolley = false) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `btn btn-action ${isVolley ? 'volley' : ''} ${actionMode === mode ? 'active' : ''}`;
+  btn.textContent = label;
+  btn.disabled = disabled;
+  btn.onclick = () => {
+    actionMode = actionMode === mode ? null : mode;
+    renderAll();
+  };
+  elUnitActions.appendChild(btn);
+}
+
+function clearActionMode() {
+  if (actionMode !== null) {
+    actionMode = null;
+  } else {
+    selectedCell = null;
+  }
+  renderAll();
+}
+
+function renderAll() {
+  renderBoard();
+  renderSidebar();
+  renderDiceOverlay();
+  scheduleAiTurnIfNeeded();
+}
+
+// ==================== AI TURN RUNNER ====================
+function scheduleAiTurnIfNeeded() {
+  if (!isAiTurn()) return;
+  if (isRollingAnim || isMovingAnim || diceHoldState || aiStepTimer) return;
+
+  if (state.phase === 'ROLL') {
+    aiStepTimer = setTimeout(() => {
+      aiStepTimer = null;
+      if (!isAiTurn() || state.phase !== 'ROLL') return;
+      handleRollDice(true);
+    }, 520);
+    return;
+  }
+
+  if (state.phase === 'ACTION') {
+    aiStepTimer = setTimeout(() => {
+      aiStepTimer = null;
+      if (!isAiTurn() || state.phase !== 'ACTION') return;
+      executeOneAiAction();
+    }, 420);
+  }
+}
+
+function executeOneAiAction() {
+  const aiPlayer = getAiPlayer();
+  const prevPlayer = state.currentPlayer;
+  const action = chooseNextAiAction(state, aiPlayer, gameConfig);
+
+  if (!action) {
+    renderAll();
+    return;
+  }
+
+  if (action.type === 'produce_soldier') {
+    const res = produceSoldiers(state);
+    if (res.ok) {
+      recordReplayAction({ type: 'produce_soldier' });
+      playSoldierProduce();
+      if (state.currentPlayer !== prevPlayer) setTimeout(playTurnSwitch, 200);
+      renderAll();
+    }
+    return;
+  }
+
+  if (action.type === 'produce_tank') {
+    const res = produceTanks(state);
+    if (res.ok) {
+      recordReplayAction({ type: 'produce_tank' });
+      playTankProduce();
+      if (state.currentPlayer !== prevPlayer) setTimeout(playTurnSwitch, 240);
+      renderAll();
+    }
+    return;
+  }
+
+  const unit = getUnitById(state, action.unitId);
+  if (!unit) {
+    renderAll();
+    return;
+  }
+  const unitSnapshot = { ...unit };
+  let res = { ok: false };
+  let sfxKind = action.type;
+
+  if (action.type === 'move') {
+    res = moveUnit(state, action.unitId, action.r, action.c);
+  } else if (action.type === 'build') {
+    res = buildWall(state, action.unitId, action.r, action.c);
+  } else if (action.type === 'destroy') {
+    res = destroyWall(state, action.unitId, action.r, action.c);
+  } else if (action.type === 'attack') {
+    res = attackTarget(state, action.unitId, action.r, action.c, action.isVolley);
+  } else if (action.type === 'walk_and_act') {
+    res = walkAndAct(state, action.unitId, action.action, action.r, action.c, action.isVolley);
+    sfxKind = action.action;
+  }
+
+  if (!res.ok) {
+    renderAll();
+    return;
+  }
+  recordReplayAction({ ...action });
+
+  finalizeActionWithAnimation(unitSnapshot, action.unitId, false, sfxKind, res, prevPlayer, action.r, action.c);
+}
+
+// ==================== SFX DISPATCH ====================
+function playPostActionSfx(actionKind, res, prevPlayer, targetR, targetC) {
+  if (actionKind === 'attack' || (actionKind === 'destroy' && res.attackerType === 'tank')) {
+    if (res.attackerType === 'tank') playTankAttack();
+    else playSoldierAttack();
+    if (targetR !== undefined && targetC !== undefined) {
+      triggerHitFlash(targetR, targetC);
+    }
+    if (res.destroyedType === 'soldier') {
+      setTimeout(playSoldierDeath, 110);
+    } else if (res.destroyedType === 'tank') {
+      setTimeout(playTankDeath, 130);
+    }
+  }
+
+  if (state.phase === 'GAME_OVER') {
+    setTimeout(playVictory, 180);
+  } else if (state.currentPlayer !== prevPlayer) {
+    setTimeout(playTurnSwitch, 140);
+  }
+}
+
+// ==================== INTERACTIONS ====================
+function syncSelectionAfterAction(unitId, keepStickyMode) {
+  const updatedUnit = getUnitById(state, unitId);
+  if (state.phase !== 'ACTION' || !updatedUnit || updatedUnit.owner !== state.currentPlayer) {
+    actionMode = null;
+    if (state.phase === 'ROLL') selectedCell = null;
+    return;
+  }
+  selectedCell = { r: updatedUnit.r, c: updatedUnit.c };
+  if (!keepStickyMode) {
+    actionMode = null;
+  }
+}
+
+function finalizeActionWithAnimation(unitSnapshot, unitId, keepStickyMode, actionKind, res, prevPlayer, targetR, targetC) {
+  if (res.path && res.path.length >= 2) {
+    animateUnitAlongPath(unitSnapshot, res.path, () => {
+      syncSelectionAfterAction(unitId, keepStickyMode);
+      playPostActionSfx(actionKind, res, prevPlayer, targetR, targetC);
+      renderAll();
+    });
+  } else {
+    syncSelectionAfterAction(unitId, keepStickyMode);
+    playPostActionSfx(actionKind, res, prevPlayer, targetR, targetC);
+    renderAll();
+  }
+}
+
+function onCellClick(r, c) {
+  if (state.phase === 'GAME_OVER' || isMovingAnim || isRollingAnim || diceHoldState || isAiTurn() || isReplayMode) return;
+
+  const selectedUnit = getSelectedUnit();
+  const isOwnActiveUnit =
+    selectedUnit && state.phase === 'ACTION' && selectedUnit.owner === state.currentPlayer;
+
+  const clickedUnit = getUnitAt(state, r, c);
+  const clickedBase = getBaseAt(state, r, c);
+  const clickedWall = state.walls[r][c];
+
+  if (!isOwnActiveUnit) {
+    actionMode = null;
+    selectedCell = { r, c };
+    renderAll();
+    return;
+  }
+
+  const unitId = selectedUnit.id;
+  const unitSnapshot = { ...selectedUnit };
+  const prevPlayer = state.currentPlayer;
+  const isSelfClick = r === selectedUnit.r && c === selectedUnit.c;
+  const isOtherFriendlyUnit = clickedUnit && clickedUnit.owner === state.currentPlayer && !isSelfClick;
+
+  if (isOtherFriendlyUnit) {
+    selectedCell = { r, c };
+    if (clickedUnit.type !== 'soldier' && (actionMode === 'build' || actionMode === 'destroy')) {
+      actionMode = null;
+    }
+    renderAll();
+    return;
+  }
+
+  if (isSelfClick) {
+    if (actionMode !== null) {
+      actionMode = null;
+    } else if (selectedUnit.type === 'soldier') {
+      actionMode = 'build';
+    }
+    renderAll();
+    return;
+  }
+
+  // ===== CASE A: Sticky explicit mode =====
+  if (actionMode !== null) {
+    const modeUsed = actionMode;
+    let res = { ok: false };
+    let errKey = 'errImpossibleMove';
+
+    if (modeUsed === 'move') {
+      res = moveUnit(state, unitId, r, c);
+      errKey = 'errImpossibleMove';
+      if (res.ok) recordReplayAction({ type: 'move', unitId, r, c });
+    } else if (modeUsed === 'build') {
+      res = walkAndAct(state, unitId, 'build', r, c, false);
+      errKey = 'errImpossibleBuild';
+      if (res.ok) recordReplayAction({ type: 'walk_and_act', unitId, action: 'build', r, c, isVolley: false });
+    } else if (modeUsed === 'destroy') {
+      res = walkAndAct(state, unitId, 'destroy', r, c, false);
+      errKey = 'errImpossibleDestroy';
+      if (res.ok) recordReplayAction({ type: 'walk_and_act', unitId, action: 'destroy', r, c, isVolley: false });
+    } else if (modeUsed === 'attack') {
+      res = walkAndAct(state, unitId, 'attack', r, c, false);
+      errKey = 'errImpossibleAttack';
+      if (res.ok) recordReplayAction({ type: 'walk_and_act', unitId, action: 'attack', r, c, isVolley: false });
+    } else if (modeUsed === 'volley') {
+      const attackers = getVolleyAttackers(state, selectedUnit.type, r, c, selectedUnit.owner);
+      if (attackers.length >= 2) {
+        res = attackTarget(state, unitId, r, c, true);
+        if (res.ok) recordReplayAction({ type: 'attack', unitId, r, c, isVolley: true });
+      }
+      errKey = 'errImpossibleVolley';
+    }
+
+    if (!res.ok) {
+      showToast(t(errKey));
+      return;
+    }
+
+    finalizeActionWithAnimation(
+      unitSnapshot,
+      unitId,
+      true,
+      modeUsed === 'volley' ? 'attack' : modeUsed,
+      res,
+      prevPlayer,
+      r,
+      c
+    );
+    return;
+  }
+
+  // ===== CASE B: Smart Default Mode =====
+  const isEnemyUnit = clickedUnit && clickedUnit.owner !== state.currentPlayer;
+  const isEnemyHq = !clickedUnit && clickedBase && clickedBase.type === 'hq' && clickedBase.owner !== state.currentPlayer;
+  if (isEnemyUnit || isEnemyHq) {
+    const res = walkAndAct(state, unitId, 'attack', r, c, false);
+    if (!res.ok) {
+      showToast(t('errImpossibleAttack'));
+      return;
+    }
+    recordReplayAction({ type: 'walk_and_act', unitId, action: 'attack', r, c, isVolley: false });
+    finalizeActionWithAnimation(unitSnapshot, unitId, false, 'attack', res, prevPlayer, r, c);
+    return;
+  }
+
+  if (clickedWall !== 0) {
+    const res = walkAndAct(state, unitId, 'destroy', r, c, false);
+    if (!res.ok) {
+      showToast(t('errImpossibleDestroy'));
+      return;
+    }
+    recordReplayAction({ type: 'walk_and_act', unitId, action: 'destroy', r, c, isVolley: false });
+    finalizeActionWithAnimation(unitSnapshot, unitId, false, 'destroy', res, prevPlayer, r, c);
+    return;
+  }
+
+  const res = moveUnit(state, unitId, r, c);
+  if (!res.ok) {
+    showToast(t('errImpossibleMove'));
+    return;
+  }
+  recordReplayAction({ type: 'move', unitId, r, c });
+  finalizeActionWithAnimation(unitSnapshot, unitId, false, 'move', res, prevPlayer, r, c);
+}
+
+function handleRollDice(fromAi = false) {
+  if (state.phase !== 'ROLL' || isRollingAnim || diceHoldState) return;
+  if (!fromAi && isAiTurn()) return;
+  isRollingAnim = true;
+  actionMode = null;
+  elDiceBox.classList.remove('landed');
+  elDiceBox.classList.add('rolling');
+  renderDiceOverlay();
+
+  let ticks = 0;
+  const interval = setInterval(() => {
+    const fake = Math.floor(Math.random() * 6) + 1;
+    elDiceBox.innerHTML = getDiceSvg(fake);
+    playDiceTick();
+    ticks++;
+    if (ticks >= 10) {
+      clearInterval(interval);
+      isRollingAnim = false;
+      elDiceBox.classList.remove('rolling');
+      elDiceBox.classList.add('landed');
+
+      const res = rollDice(state);
+      recordReplayAction({ type: 'roll', roll: res.roll });
+      diceHoldState = { roll: res.roll, skipped: res.skipped };
+      renderAll();
+
+      if (res.skipped) {
+        autoSkipTimer = setTimeout(() => {
+          confirmSkipTurn(state);
+          recordReplayAction({ type: 'skip' });
+          diceHoldState = null;
+          selectedCell = null;
+          actionMode = null;
+          playTurnSwitch();
+          renderAll();
+        }, 1050);
+      } else {
+        // Show big landed dice briefly, then dismiss into ACTION phase
+        diceCloseTimer = setTimeout(() => {
+          diceHoldState = null;
+          renderAll();
+        }, 420);
+      }
+    }
+  }, 55);
+}
+
+btnRoll.addEventListener('click', () => handleRollDice(false));
+
+function startNewMatch() {
+  clearPendingTimers();
+  isReplayMode = false;
+  replayFrames = [];
+  replayIndex = 0;
+  if (gameConfig.mode === 'pve' && gameConfig.difficulty === 'easy') {
+    gameConfig.easyPlan = Math.random() < 0.5 ? 'rush' : 'expand';
+  }
+  state = createInitialState();
+  state.meta = { ...gameConfig };
+  currentReplay = createReplayLog({ ...gameConfig });
+  selectedCell = null;
+  actionMode = null;
+  modalMode.classList.add('hidden');
+  renderAll();
+}
+
+function loadReplayLibrary() {
+  try {
+    const raw = localStorage.getItem(REPLAY_LIB_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveReplayLibrary(list) {
+  localStorage.setItem(REPLAY_LIB_KEY, JSON.stringify(list));
+}
+
+function buildDefaultReplayName() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = `${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const modeTxt = gameConfig.mode === 'pve'
+    ? (gameConfig.difficulty === 'easy' ? t('diffEasy') : t('diffTactical'))
+    : t('modePvp');
+  return `${modeTxt} · ${t('turn', { n: state.turn })} (${stamp})`;
+}
+
+function openSaveReplayModal() {
+  if (!currentReplay || currentReplay.actions.length === 0) {
+    showToast(t('replayEmpty'));
+    return;
+  }
+  inputSaveReplayName.value = buildDefaultReplayName();
+  modalSaveReplay.classList.remove('hidden');
+  setTimeout(() => {
+    inputSaveReplayName.focus();
+    inputSaveReplayName.select();
+  }, 30);
+}
+
+function confirmSaveCurrentReplay() {
+  const name = inputSaveReplayName.value.trim() || buildDefaultReplayName();
+  const replayCopy = JSON.parse(JSON.stringify(currentReplay));
+  replayCopy.meta = { ...(replayCopy.meta || {}), title: name };
+
+  const lib = loadReplayLibrary();
+  lib.unshift({
+    id: `rep_${Date.now()}`,
+    name,
+    turns: state.turn,
+    steps: replayCopy.actions.length,
+    savedAt: new Date().toLocaleString(),
+    replay: replayCopy,
+  });
+  saveReplayLibrary(lib);
+  modalSaveReplay.classList.add('hidden');
+  showToast(t('replayExported'));
+}
+
+function downloadReplayFile(replayObj, filenameBase) {
+  const blob = new Blob([serializeReplay(replayObj)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${filenameBase || 'wall-tactics'}.replay.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function openReplayListModal() {
+  renderSidebar();
+  renderMyReplayItems();
+  modalReplayList.classList.remove('hidden');
+
+  // Also load built-in 10 benchmark replays if served locally
+  elReplayTestSection.classList.add('hidden');
+  elReplayTestItems.innerHTML = '';
+  try {
+    const resp = await fetch('./test-reports/replays/index.json', { cache: 'no-store' });
+    if (resp.ok) {
+      const items = await resp.json();
+      if (Array.isArray(items) && items.length > 0) {
+        elReplayTestSection.classList.remove('hidden');
+        elReplayTestItems.innerHTML = '';
+        for (const item of items) {
+          const row = document.createElement('div');
+          row.className = 'replay-row';
+          row.innerHTML = `
+            <div class="replay-row-info">
+              <div class="replay-row-name">${item.title}</div>
+              <div class="replay-row-meta">${item.subtitle}</div>
+            </div>
+            <div class="replay-row-actions">
+              <button class="btn btn-primary btn-sm" type="button">▶ ${t('replayBtnPlay')}</button>
+            </div>
+          `;
+          row.querySelector('button').addEventListener('click', async () => {
+            try {
+              const r = await fetch(`./test-reports/replays/${item.file}`, { cache: 'no-store' });
+              const parsed = parseReplay(await r.text());
+              modalReplayList.classList.add('hidden');
+              enterReplayMode(parsed);
+            } catch {
+              showToast(t('replayInvalid'));
+            }
+          });
+          elReplayTestItems.appendChild(row);
+        }
+      }
+    }
+  } catch {
+    // Offline file:// mode without local test-reports is completely fine
+  }
+}
+
+function renderMyReplayItems() {
+  const lib = loadReplayLibrary();
+  elReplayMyItems.innerHTML = '';
+  if (lib.length === 0) {
+    elReplayMyItems.innerHTML = `<div class="replay-empty-msg">${t('replayNoSaved')}</div>`;
+    return;
+  }
+  for (const entry of lib) {
+    const row = document.createElement('div');
+    row.className = 'replay-row';
+    row.innerHTML = `
+      <div class="replay-row-info">
+        <div class="replay-row-name"></div>
+        <div class="replay-row-meta">${t('turn', { n: entry.turns || '?' })} · ${entry.steps || 0} steps · ${entry.savedAt || ''}</div>
+      </div>
+      <div class="replay-row-actions">
+        <button class="btn btn-primary btn-sm btn-play-rep" type="button">▶ ${t('replayBtnPlay')}</button>
+        <button class="btn btn-ghost btn-sm btn-dl-rep" type="button" title="Export JSON">⬇</button>
+        <button class="btn btn-danger-ghost btn-sm btn-del-rep" type="button" title="Delete">🗑</button>
+      </div>
+    `;
+    row.querySelector('.replay-row-name').textContent = entry.name;
+    row.querySelector('.btn-play-rep').addEventListener('click', () => {
+      modalReplayList.classList.add('hidden');
+      enterReplayMode(entry.replay);
+    });
+    row.querySelector('.btn-dl-rep').addEventListener('click', () => {
+      downloadReplayFile(entry.replay, entry.name.replace(/[^\w\u4e00-\u9fa5\u3040-\u30ff-]+/g, '_'));
+    });
+    row.querySelector('.btn-del-rep').addEventListener('click', () => {
+      if (!window.confirm(t('replayDeleteConfirm'))) return;
+      const updated = loadReplayLibrary().filter((x) => x.id !== entry.id);
+      saveReplayLibrary(updated);
+      renderMyReplayItems();
+    });
+    elReplayMyItems.appendChild(row);
+  }
+}
+
+function enterReplayMode(replayObj) {
+  clearPendingTimers();
+  const frames = buildReplayFrames(replayObj);
+  if (frames.length === 0) {
+    showToast(t('replayInvalid'));
+    return;
+  }
+  currentReplay = replayObj;
+  if (replayObj.meta && (replayObj.meta.mode === 'pvp' || replayObj.meta.mode === 'pve')) {
+    gameConfig = { ...gameConfig, ...replayObj.meta };
+  }
+  isReplayMode = true;
+  replayFrames = frames;
+  replayIndex = 0;
+  replayPlaying = true;
+  state = replayFrames[0].state;
+  selectedCell = null;
+  actionMode = null;
+  modalMode.classList.add('hidden');
+  modalVictory.classList.add('hidden');
+  renderAll();
+  startReplayInterval();
+}
+
+function setReplayFrame(idx) {
+  const maxIdx = replayFrames.length - 1;
+  replayIndex = Math.max(0, Math.min(maxIdx, idx));
+  state = replayFrames[replayIndex].state;
+  renderAll();
+  if (replayIndex >= maxIdx && replayPlaying) {
+    stopReplayInterval();
+    renderSidebar();
+  }
+}
+
+function startReplayInterval() {
+  clearInterval(replayTimer);
+  replayPlaying = true;
+  const delayMs = Math.max(120, Math.round(620 / replaySpeed));
+  replayTimer = setInterval(() => {
+    if (!isReplayMode) {
+      stopReplayInterval();
+      return;
+    }
+    if (replayIndex >= replayFrames.length - 1) {
+      stopReplayInterval();
+      renderSidebar();
+      return;
+    }
+    setReplayFrame(replayIndex + 1);
+  }, delayMs);
+}
+
+function stopReplayInterval() {
+  clearInterval(replayTimer);
+  replayTimer = null;
+  replayPlaying = false;
+}
+
+function exitReplayMode() {
+  stopReplayInterval();
+  isReplayMode = false;
+  replayFrames = [];
+  replayIndex = 0;
+  openModeModal();
+}
+
+function openModeModal() {
+  clearPendingTimers();
+  isReplayMode = false;
+  modalMode.classList.remove('hidden');
+  renderSidebar();
+}
+
+btnChoicePvp.addEventListener('click', () => {
+  gameConfig.mode = 'pvp';
+  renderSidebar();
+});
+
+btnChoicePve.addEventListener('click', () => {
+  gameConfig.mode = 'pve';
+  renderSidebar();
+});
+
+btnDiffEasy.addEventListener('click', () => {
+  gameConfig.difficulty = 'easy';
+  renderSidebar();
+});
+
+btnDiffTactical.addEventListener('click', () => {
+  gameConfig.difficulty = 'tactical';
+  renderSidebar();
+});
+
+btnSideBlue.addEventListener('click', () => {
+  gameConfig.humanPlayer = 1;
+  renderSidebar();
+});
+
+btnSideRed.addEventListener('click', () => {
+  gameConfig.humanPlayer = 2;
+  renderSidebar();
+});
+
+btnStartMatch.addEventListener('click', startNewMatch);
+
+btnModeLang.addEventListener('click', () => {
+  lang = lang === 'zh' ? 'ja' : 'zh';
+  t = createTranslator(lang);
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'ja';
+  renderAll();
+});
+
+btnProdSoldier.addEventListener('click', () => {
+  if (isMovingAnim || diceHoldState || isReplayMode) return;
+  const prevPlayer = state.currentPlayer;
+  const res = produceSoldiers(state);
+  if (res.ok) {
+    recordReplayAction({ type: 'produce_soldier' });
+    playSoldierProduce();
+    actionMode = null;
+    if (state.phase === 'ROLL') selectedCell = null;
+    if (state.currentPlayer !== prevPlayer) {
+      setTimeout(playTurnSwitch, 200);
+    }
+    renderAll();
+  }
+});
+
+btnProdTank.addEventListener('click', () => {
+  if (isMovingAnim || diceHoldState || isReplayMode) return;
+  const prevPlayer = state.currentPlayer;
+  const res = produceTanks(state);
+  if (res.ok) {
+    recordReplayAction({ type: 'produce_tank' });
+    playTankProduce();
+    actionMode = null;
+    if (state.phase === 'ROLL') selectedCell = null;
+    if (state.currentPlayer !== prevPlayer) {
+      setTimeout(playTurnSwitch, 240);
+    }
+    renderAll();
+  }
+});
+
+// Replay UI event listeners
+btnExportReplayHeader.addEventListener('click', openSaveReplayModal);
+btnVictoryExportReplay.addEventListener('click', openSaveReplayModal);
+btnVictoryReplay.addEventListener('click', () => enterReplayMode(currentReplay));
+
+btnWatchReplay.addEventListener('click', openReplayListModal);
+btnCloseReplayList.addEventListener('click', () => modalReplayList.classList.add('hidden'));
+modalReplayList.addEventListener('click', (e) => {
+  if (e.target === modalReplayList) modalReplayList.classList.add('hidden');
+});
+
+btnReplayImport.addEventListener('click', () => inputReplayFile.click());
+inputReplayFile.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = parseReplay(String(reader.result));
+      modalReplayList.classList.add('hidden');
+      enterReplayMode(parsed);
+    } catch {
+      showToast(t('replayInvalid'));
+    }
+  };
+  reader.readAsText(file);
+  inputReplayFile.value = '';
+});
+
+btnCloseSaveReplay.addEventListener('click', () => modalSaveReplay.classList.add('hidden'));
+modalSaveReplay.addEventListener('click', (e) => {
+  if (e.target === modalSaveReplay) modalSaveReplay.classList.add('hidden');
+});
+btnConfirmSaveReplay.addEventListener('click', confirmSaveCurrentReplay);
+inputSaveReplayName.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') confirmSaveCurrentReplay();
+});
+
+btnRepStart.addEventListener('click', () => {
+  stopReplayInterval();
+  setReplayFrame(0);
+});
+
+btnRepPrev.addEventListener('click', () => {
+  stopReplayInterval();
+  setReplayFrame(replayIndex - 1);
+});
+
+btnRepNext.addEventListener('click', () => {
+  stopReplayInterval();
+  setReplayFrame(replayIndex + 1);
+});
+
+btnRepPlay.addEventListener('click', () => {
+  if (replayPlaying) {
+    stopReplayInterval();
+    renderSidebar();
+  } else {
+    if (replayIndex >= replayFrames.length - 1) setReplayFrame(0);
+    startReplayInterval();
+    renderSidebar();
+  }
+});
+
+btnRepSpeed.addEventListener('click', () => {
+  replaySpeed = replaySpeed === 1 ? 2 : replaySpeed === 2 ? 4 : 1;
+  if (replayPlaying) startReplayInterval();
+  renderSidebar();
+});
+
+elReplaySlider.addEventListener('input', (e) => {
+  stopReplayInterval();
+  setReplayFrame(Number(e.target.value));
+});
+
+btnRepExit.addEventListener('click', exitReplayMode);
+
+btnMute.addEventListener('click', () => {
+  toggleMute();
+  renderSidebar();
+});
+
+btnLang.addEventListener('click', () => {
+  lang = lang === 'zh' ? 'ja' : 'zh';
+  t = createTranslator(lang);
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'ja';
+  renderAll();
+});
+
+btnSave.addEventListener('click', () => {
+  state.meta = { ...gameConfig };
+  localStorage.setItem(SAVE_KEY, serializeState(state));
+  showToast(t('saveSuccess'));
+});
+
+btnLoad.addEventListener('click', () => {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) {
+    showToast(t('loadEmpty'));
+    return;
+  }
+  try {
+    clearPendingTimers();
+    state = deserializeState(raw);
+    if (state.meta && (state.meta.mode === 'pvp' || state.meta.mode === 'pve')) {
+      gameConfig = { ...gameConfig, ...state.meta };
+    }
+    modalMode.classList.add('hidden');
+    selectedCell = null;
+    actionMode = null;
+    renderAll();
+    showToast(t('loadSuccess'));
+  } catch {
+    showToast(t('importFail'));
+  }
+});
+
+btnExport.addEventListener('click', () => {
+  state.meta = { ...gameConfig };
+  const blob = new Blob([serializeState(state)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `wall-tactics-turn${state.turn}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+btnImport.addEventListener('click', () => inputImportFile.click());
+
+inputImportFile.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      clearPendingTimers();
+      state = deserializeState(String(reader.result));
+      if (state.meta && (state.meta.mode === 'pvp' || state.meta.mode === 'pve')) {
+        gameConfig = { ...gameConfig, ...state.meta };
+      }
+      modalMode.classList.add('hidden');
+      selectedCell = null;
+      actionMode = null;
+      renderAll();
+      showToast(t('loadSuccess'));
+    } catch {
+      showToast(t('importFail'));
+    }
+  };
+  reader.readAsText(file);
+  inputImportFile.value = '';
+});
+
+btnRule.addEventListener('click', () => modalRules.classList.remove('hidden'));
+btnCloseRules.addEventListener('click', () => modalRules.classList.add('hidden'));
+modalRules.addEventListener('click', (e) => {
+  if (e.target === modalRules) modalRules.classList.add('hidden');
+});
+
+btnReset.addEventListener('click', () => {
+  if (window.confirm(t('confirmReset'))) {
+    openModeModal();
+  }
+});
+
+btnPlayAgain.addEventListener('click', () => {
+  modalVictory.classList.add('hidden');
+  openModeModal();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!modalRules.classList.contains('hidden')) {
+      modalRules.classList.add('hidden');
+    } else if (actionMode || selectedCell) {
+      clearActionMode();
+    }
+  }
+});
+
+// ==================== BOOT ====================
+initCoords();
+renderAll();
+
+})();
+  </script>
+</body>
+</html>

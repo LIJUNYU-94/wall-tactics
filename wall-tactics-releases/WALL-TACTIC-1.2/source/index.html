@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wall Tactics 1.2 · 围墙战棋</title>
+  <link rel="stylesheet" href="./style.css?v=1.2.6" />
+</head>
+<body>
+  <div class="viewport-shell">
+    <div class="game-frame">
+      <!-- Left: 9/16 Game Board Area -->
+      <section class="board-pane">
+        <!-- Top AP Status Bar above board -->
+        <div class="board-top-bar" id="board-top-bar">
+          <div class="top-turn-indicator">
+            <span class="player-dot p1" id="top-player-dot"></span>
+            <span class="top-player-label" id="top-player-label">蓝方 (P1)</span>
+          </div>
+          <div class="top-ap-cluster">
+            <span class="top-ap-title" id="ui-ap-label">行动点</span>
+            <div class="ap-pips" id="ui-ap-pips"></div>
+            <span class="top-ap-num" id="ui-ap-value">0</span>
+          </div>
+        </div>
+
+        <div class="board-wrapper">
+          <div class="coord-top" id="coord-top"></div>
+          <div class="board-middle">
+            <div class="coord-left" id="coord-left"></div>
+            <div class="board-stage">
+              <div class="board-grid" id="board-grid" role="grid" aria-label="11x11 Game Board"></div>
+              <div class="move-anim-layer" id="move-anim-layer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Dice & Turn Overlay -->
+        <div class="dice-overlay hidden" id="dice-overlay">
+          <div class="dice-modal-card p1" id="dice-modal-card">
+            <div class="dice-turn-tag" id="dice-turn-tag">第 1 回合</div>
+            <div class="dice-turn-title" id="dice-turn-title">蓝方 (P1) 回合</div>
+            <button class="dice-big-btn" id="btn-roll" type="button" aria-label="Roll Dice">
+              <div class="dice-big-face" id="dice-box"></div>
+            </button>
+            <div class="dice-prompt-text" id="dice-prompt-text">点击骰子掷出本回合行动点</div>
+          </div>
+        </div>
+
+        <div class="action-hint-bar hidden" id="action-hint-bar"></div>
+
+        <!-- Replay Playback Control Bar -->
+        <div class="replay-bar hidden" id="replay-bar">
+          <div class="replay-btns">
+            <button class="btn btn-secondary btn-sm" id="btn-rep-start" type="button" title="Start">⏮</button>
+            <button class="btn btn-secondary btn-sm" id="btn-rep-prev" type="button" title="Prev">◀</button>
+            <button class="btn btn-primary btn-sm" id="btn-rep-play" type="button">▶</button>
+            <button class="btn btn-secondary btn-sm" id="btn-rep-next" type="button" title="Next">▶|</button>
+            <button class="btn btn-ghost btn-sm" id="btn-rep-speed" type="button">1x</button>
+          </div>
+          <input type="range" class="replay-slider" id="replay-slider" min="0" max="0" value="0" />
+          <span class="replay-step-text" id="replay-step-text">0 / 0</span>
+          <button class="btn btn-danger-ghost btn-sm" id="btn-rep-exit" type="button">退出回放</button>
+        </div>
+      </section>
+
+      <!-- Right: 6/16 Info & Control Sidebar -->
+      <aside class="sidebar-pane">
+        <!-- Header -->
+        <header class="sidebar-header">
+          <div class="brand">
+            <div class="brand-title" id="ui-title">WALL TACTICS</div>
+            <div class="brand-sub" id="ui-subtitle">围墙战棋 · 本地双人热座版</div>
+          </div>
+          <div class="header-right">
+            <span class="turn-pill" id="ui-turn-pill">第 1 回合</span>
+            <button class="btn btn-ghost btn-sm" id="btn-export-replay" type="button" title="Export Replay">🎬</button>
+            <button class="btn btn-ghost btn-sm" id="btn-mute" type="button" title="Sound">🔊</button>
+            <button class="btn btn-ghost btn-sm" id="btn-lang" type="button">日本語</button>
+          </div>
+        </header>
+
+        <!-- Player Scoreboard -->
+        <div class="players-row">
+          <div class="player-card p1" id="card-p1">
+            <div class="player-card-head">
+              <span class="player-dot p1"></span>
+              <span class="player-name" id="p1-name">蓝方 (P1)</span>
+              <span class="hq-badge" id="p1-hq-hp">HP 5/5</span>
+            </div>
+            <div class="hp-bar-track"><div class="hp-bar-fill p1" id="p1-hq-bar"></div></div>
+            <div class="player-metrics" id="p1-metrics"></div>
+          </div>
+
+          <div class="player-card p2" id="card-p2">
+            <div class="player-card-head">
+              <span class="player-dot p2"></span>
+              <span class="player-name" id="p2-name">红方 (P2)</span>
+              <span class="hq-badge" id="p2-hq-hp">HP 5/5</span>
+            </div>
+            <div class="hp-bar-track"><div class="hp-bar-fill p2" id="p2-hq-bar"></div></div>
+            <div class="player-metrics" id="p2-metrics"></div>
+          </div>
+        </div>
+
+        <!-- Enlarged Production Panel (replaces old dice area) -->
+        <div class="panel produce-panel">
+          <div class="produce-row-lg">
+            <button class="btn btn-produce-lg" id="btn-prod-soldier" type="button">
+              <span class="produce-btn-left">
+                <span class="produce-icon" id="icon-prod-soldier"></span>
+                <span class="produce-label" id="ui-prod-soldier-label">生产士兵 (4 AP)</span>
+              </span>
+              <span class="badge" id="ui-prod-soldier-badge">0</span>
+            </button>
+            <button class="btn btn-produce-lg" id="btn-prod-tank" type="button">
+              <span class="produce-btn-left">
+                <span class="produce-icon" id="icon-prod-tank"></span>
+                <span class="produce-label" id="ui-prod-tank-label">生产坦克 (6 AP)</span>
+              </span>
+              <span class="badge" id="ui-prod-tank-badge">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selection & Unit Action Panel -->
+        <div class="panel selection-panel">
+          <div class="panel-title" id="ui-selection-title">选中详情</div>
+          <div class="selection-body" id="selection-body"></div>
+          <div class="unit-actions" id="unit-actions"></div>
+        </div>
+
+        <!-- Battle Log -->
+        <div class="panel log-panel">
+          <div class="panel-title" id="ui-log-title">战况记录</div>
+          <ul class="log-list" id="log-list"></ul>
+        </div>
+
+        <!-- Bottom System Menu -->
+        <footer class="bottom-menu">
+          <button class="btn btn-secondary btn-sm" id="btn-save" type="button">存档</button>
+          <button class="btn btn-secondary btn-sm" id="btn-load" type="button">读档</button>
+          <button class="btn btn-secondary btn-sm" id="btn-export" type="button">导出</button>
+          <button class="btn btn-secondary btn-sm" id="btn-import" type="button">导入</button>
+          <button class="btn btn-secondary btn-sm" id="btn-rule" type="button">规则</button>
+          <button class="btn btn-danger-ghost btn-sm" id="btn-reset" type="button">重开</button>
+          <input type="file" id="import-file" accept=".json" class="hidden" />
+        </footer>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Mode Select Screen (opaque full-screen menu, hides board behind it) -->
+  <div class="modal-backdrop mode-screen" id="mode-modal">
+    <div class="modal-card mode-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="ui-mode-title">选择对战模式</h2>
+          <div class="mode-sub">WALL TACTICS 1.2</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-mode-lang" type="button">日本語</button>
+      </div>
+      <div class="mode-body">
+        <div class="mode-choice-grid">
+          <button class="mode-choice-btn active" id="choice-pvp" type="button">
+            <span class="mode-choice-icon">👥</span>
+            <span class="mode-choice-title" id="ui-mode-pvp">本地双人热座</span>
+            <span class="mode-choice-desc" id="ui-mode-pvp-desc">两人同屏轮流掷骰对战</span>
+          </button>
+          <button class="mode-choice-btn" id="choice-pve" type="button">
+            <span class="mode-choice-icon">🤖</span>
+            <span class="mode-choice-title" id="ui-mode-pve">人机对战 (vs AI)</span>
+            <span class="mode-choice-desc" id="ui-mode-pve-desc">单人挑战电脑战术 AI</span>
+          </button>
+        </div>
+
+        <div class="pve-options hidden" id="pve-options">
+          <div class="option-group">
+            <div class="option-label" id="ui-mode-diff-label">AI 难度</div>
+            <div class="segmented-row">
+              <button class="seg-btn" id="diff-easy" type="button">
+                <strong id="ui-diff-easy">简单 AI</strong>
+                <span id="ui-diff-easy-desc">随机速攻或扩张路线</span>
+              </button>
+              <button class="seg-btn active" id="diff-tactical" type="button">
+                <strong id="ui-diff-tactical">战术 AI</strong>
+                <span id="ui-diff-tactical-desc">洞察动向 · 抢据点 · 老本营改战车厂</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label" id="ui-mode-side-label">你的阵营</div>
+            <div class="segmented-row">
+              <button class="seg-btn active" id="side-blue" type="button">
+                <span class="player-dot p1"></span>
+                <strong id="ui-side-blue">蓝方（先手）</strong>
+              </button>
+              <button class="seg-btn" id="side-red" type="button">
+                <span class="player-dot p2"></span>
+                <strong id="ui-side-red">红方（后手）</strong>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-start-match" id="btn-start-match" type="button">开始对战</button>
+        <button class="btn btn-ghost btn-watch-replay" id="btn-watch-replay" type="button">🎬 观看录像</button>
+        <input type="file" id="replay-file-input" accept=".json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Replay List Modal -->
+  <div class="modal-backdrop hidden" id="replay-list-modal">
+    <div class="modal-card replay-list-card">
+      <div class="modal-header">
+        <h2 id="ui-replay-list-title">录像列表</h2>
+        <div class="header-right">
+          <button class="btn btn-ghost btn-sm" id="btn-replay-import" type="button">导入外部录像</button>
+          <button class="btn btn-ghost btn-sm" id="btn-close-replay-list" type="button">关闭</button>
+        </div>
+      </div>
+      <div class="modal-content replay-list-body">
+        <div class="replay-section-title" id="ui-replay-my-section">我的储存录像</div>
+        <div class="replay-items" id="replay-my-items"></div>
+        <div class="replay-section-title hidden" id="ui-replay-test-section">AI 实测录像</div>
+        <div class="replay-items" id="replay-test-items"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Replay Naming Modal -->
+  <div class="modal-backdrop hidden" id="save-replay-modal">
+    <div class="modal-card save-replay-card">
+      <div class="modal-header">
+        <h2 id="ui-save-replay-title">储存录像</h2>
+        <button class="btn btn-ghost btn-sm" id="btn-close-save-replay" type="button">关闭</button>
+      </div>
+      <div class="save-replay-body">
+        <label class="option-label" for="save-replay-input" id="ui-save-replay-label">录像名称</label>
+        <input type="text" class="replay-name-input" id="save-replay-input" maxlength="60" />
+        <button class="btn btn-primary btn-start-match" id="btn-confirm-save-replay" type="button">确认储存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop hidden" id="rules-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="ui-rules-title">游戏规则</h2>
+        <button class="btn btn-ghost btn-sm" id="btn-close-rules" type="button">关闭</button>
+      </div>
+      <div class="modal-content" id="ui-rules-content"></div>
+    </div>
+  </div>
+
+  <!-- Victory Overlay -->
+  <div class="modal-backdrop hidden" id="victory-modal">
+    <div class="modal-card victory-card">
+      <div class="victory-trophy">🏆</div>
+      <h2 id="ui-victory-title">获胜！</h2>
+      <p id="ui-victory-desc"></p>
+      <div class="victory-actions">
+        <button class="btn btn-secondary" id="btn-victory-replay" type="button">▶ 回放本局</button>
+        <button class="btn btn-secondary" id="btn-victory-export-replay" type="button">导出录像</button>
+        <button class="btn btn-primary" id="btn-play-again" type="button">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script type="module" src="./src/main.js?v=1.2.9"></script>
+</body>
+</html>
