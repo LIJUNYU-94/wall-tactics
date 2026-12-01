@@ -1,0 +1,786 @@
+{
+  "format": "wall-tactics-replay-v1",
+  "createdAt": "2026-12-01T09:09:17.937Z",
+  "meta": {
+    "mode": "pve",
+    "difficulty": "easy",
+    "humanPlayer": 2,
+    "title": "Match #4 (简单AI-expand · 我方后手)"
+  },
+  "actions": [
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "destroy",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 2,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 7,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 2,
+      "action": "build",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "build",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 4,
+      "c": 6
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 6,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 4,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 6,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 5,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "attack",
+      "r": 5,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 5,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 5,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "attack",
+      "unitId": 2,
+      "r": 5,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 5,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 5,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 6,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 7,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 5,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 5,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 7,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 6,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 3,
+      "action": "destroy",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "build",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 3,
+      "action": "build",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "attack",
+      "r": 6,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 6,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 6,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 6,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 6,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 6,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "attack",
+      "r": 6,
+      "c": 3,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 6,
+      "c": 3,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 6,
+      "c": 3,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 6,
+      "c": 3,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "attack",
+      "unitId": 3,
+      "r": 6,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 6,
+      "c": 3,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 4,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "build",
+      "r": 5,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 4,
+      "c": 1
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "destroy",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "attack",
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 4,
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "build",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 5,
+      "r": 4,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 5,
+      "r": 6,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 5,
+      "r": 6,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 6,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "move",
+      "unitId": 5,
+      "r": 5,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 6,
+      "action": "build",
+      "r": 6,
+      "c": 9,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 5,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "attack",
+      "r": 5,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 5,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 5,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 5,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 5,
+      "r": 5,
+      "c": 7,
+      "isVolley": false
+    }
+  ]
+}

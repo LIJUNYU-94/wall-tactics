@@ -1,0 +1,5046 @@
+{
+  "format": "wall-tactics-replay-v1",
+  "createdAt": "2026-12-01T09:09:18.346Z",
+  "meta": {
+    "mode": "pve",
+    "difficulty": "tactical",
+    "humanPlayer": 2,
+    "title": "Match #9 (战术AI · 我方后手)"
+  },
+  "actions": [
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 7,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 2,
+      "action": "destroy",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 2,
+      "action": "build",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "build",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 6,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 4,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 2,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "attack",
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 4,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "build",
+      "r": 5,
+      "c": 3,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 5,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "build",
+      "r": 5,
+      "c": 1,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 1,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "skip"
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "build",
+      "r": 5,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "build",
+      "r": 4,
+      "c": 1,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 3,
+      "action": "destroy",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 1,
+      "action": "attack",
+      "r": 2,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 2,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 2,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "attack",
+      "unitId": 3,
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "attack",
+      "unitId": 1,
+      "r": 2,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "attack",
+      "unitId": 3,
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 3,
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 3,
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "attack",
+      "unitId": 3,
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 3,
+      "action": "build",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 5,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 4,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 0,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 0,
+      "c": 0
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 1,
+      "c": 0
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "build",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 0,
+      "c": 0
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 0,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 0,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 6,
+      "action": "destroy",
+      "r": 7,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 3,
+      "action": "build",
+      "r": 0,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 0,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 0,
+      "c": 3
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 0,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 6,
+      "action": "build",
+      "r": 6,
+      "c": 7,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 6,
+      "c": 9
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 6,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 3,
+      "action": "build",
+      "r": 0,
+      "c": 3,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 1,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 0,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 6,
+      "action": "build",
+      "r": 6,
+      "c": 9,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "destroy",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 5,
+      "r": 4,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "build",
+      "r": 5,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 5,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 5,
+      "r": 4,
+      "c": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "build",
+      "r": 4,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 6,
+      "action": "build",
+      "r": 6,
+      "c": 8,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 4,
+      "c": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 5,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 1,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 5,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 2,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "build",
+      "r": 4,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 3,
+      "c": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 4,
+      "c": 7
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "build",
+      "r": 4,
+      "c": 3,
+      "isVolley": false
+    },
+    {
+      "type": "move",
+      "unitId": 3,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "build",
+      "r": 4,
+      "c": 6,
+      "isVolley": false
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "attack",
+      "r": 3,
+      "c": 4,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 5,
+      "action": "build",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 4,
+      "action": "build",
+      "r": 2,
+      "c": 5,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "walk_and_act",
+      "unitId": 7,
+      "action": "destroy",
+      "r": 3,
+      "c": 2,
+      "isVolley": false
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 4,
+      "r": 2,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "produce_soldier"
+    },
+    {
+      "type": "move",
+      "unitId": 8,
+      "r": 7,
+      "c": 8
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 6
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "roll",
+      "roll": 5
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 1
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 2,
+      "c": 2
+    },
+    {
+      "type": "move",
+      "unitId": 7,
+      "r": 3,
+      "c": 2
+    },
+    {
+      "type": "roll",
+      "roll": 3
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 5
+    },
+    {
+      "type": "move",
+      "unitId": 6,
+      "r": 3,
+      "c": 4
+    }
+  ]
+}

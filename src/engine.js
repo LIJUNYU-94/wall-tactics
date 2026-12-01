@@ -71,6 +71,10 @@ export function createInitialState() {
     walls,
     bases: INITIAL_BASES.map((b) => ({ ...b })),
     units: [],
+    stats: {
+      soldiersProduced: { 1: 0, 2: 0 },
+      tanksProduced: { 1: 0, 2: 0 },
+    },
     logs: [{ key: 'logGameStart', params: {} }],
   };
 }
@@ -238,8 +242,8 @@ export function getFacilities(state, player) {
 export function canProduceSoldiers(state, player = state.currentPlayer) {
   if (state.phase !== 'ACTION' || state.currentPlayer !== player) return false;
   if (state.ap < UNIT_STATS.soldier.produceCost) return false;
-  const { barracks } = getFacilities(state, player);
-  return barracks.some((b) => b.ready);
+  const { barracks, factories } = getFacilities(state, player);
+  return barracks.some((b) => b.ready) || factories.some((f) => f.ready);
 }
 
 export function canProduceTanks(state, player = state.currentPlayer) {
@@ -434,7 +438,7 @@ export function planWalkAndAct(state, unit, action, targetR, targetC) {
   if (action === 'build') {
     if (unit.type !== 'soldier') return null;
     if (state.walls[targetR][targetC] !== 0) return null;
-    if (getUnitAt(state, targetR, targetC)) return null;
+    if (getUnitAt(state, targetR, targetC, unit.id)) return null;
     if (getBaseAt(state, targetR, targetC)) return null;
     const { friendly, enemy } = countWallsAround(state, targetR, targetC, unit.owner);
     if (friendly < enemy) return null;
@@ -446,8 +450,14 @@ export function planWalkAndAct(state, unit, action, targetR, targetC) {
       if (!node) continue;
       const actionCost = getWallActionCost(state, targetR, targetC, unit.owner, unit, sr, sc);
       const totalCost = node.cost + actionCost;
-      if (totalCost <= state.ap && (!best || totalCost < best.totalCost)) {
-        best = { standR: sr, standC: sc, moveCost: node.cost, actionCost, totalCost, path: node.path };
+      if (totalCost > state.ap) continue;
+      const isOnBase = Boolean(getBaseAt(state, sr, sc));
+      const isBetter =
+        !best ||
+        totalCost < best.totalCost ||
+        (totalCost === best.totalCost && !isOnBase && best.isOnBase);
+      if (isBetter) {
+        best = { standR: sr, standC: sc, moveCost: node.cost, actionCost, totalCost, path: node.path, isOnBase };
       }
     }
     return best;
@@ -600,12 +610,12 @@ export function confirmSkipTurn(state) {
 export function produceSoldiers(state) {
   if (!canProduceSoldiers(state)) return { ok: false, error: 'Cannot produce soldiers' };
   const player = state.currentPlayer;
-  const { barracks } = getFacilities(state, player);
-  const readyList = barracks.filter((b) => b.ready);
+  const { barracks, factories } = getFacilities(state, player);
+  const readyList = [...barracks.filter((b) => b.ready), ...factories.filter((f) => f.ready)];
 
   state.ap -= UNIT_STATS.soldier.produceCost;
-  for (const b of readyList) {
-    const base = state.bases.find((x) => x.id === b.baseId);
+  for (const fac of readyList) {
+    const base = state.bases.find((x) => x.id === fac.baseId);
     state.units.push({
       id: state.nextUnitId++,
       owner: player,
@@ -616,6 +626,8 @@ export function produceSoldiers(state) {
       maxHp: UNIT_STATS.soldier.maxHp,
     });
   }
+  if (!state.stats) state.stats = { soldiersProduced: { 1: 0, 2: 0 }, tanksProduced: { 1: 0, 2: 0 } };
+  state.stats.soldiersProduced[player] = (state.stats.soldiersProduced[player] || 0) + readyList.length;
 
   addLog(state, 'logProduceSoldier', { player, count: readyList.length });
   finishTurnOrContinue(state);
@@ -641,6 +653,8 @@ export function produceTanks(state) {
       maxHp: UNIT_STATS.tank.maxHp,
     });
   }
+  if (!state.stats) state.stats = { soldiersProduced: { 1: 0, 2: 0 }, tanksProduced: { 1: 0, 2: 0 } };
+  state.stats.tanksProduced[player] = (state.stats.tanksProduced[player] || 0) + readyList.length;
 
   addLog(state, 'logProduceTank', { player, count: readyList.length });
   finishTurnOrContinue(state);

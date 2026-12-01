@@ -108,11 +108,14 @@ function testTankFactoryAndBatchProduction() {
   s.units = [];
   assert.equal(getFacilities(s, 1).factories[0].ready, true);
 
-  // Batch produce soldiers: 1 x 4 AP -> spawns 2 soldiers
+  // Batch produce soldiers: 1 x 4 AP -> spawns 3 soldiers (2 barracks + 1 tank factory can ALSO produce soldiers!)
   rollDice(s, 4);
   const resS = produceSoldiers(s);
-  assert.equal(resS.count, 2);
-  assert.equal(s.units.length, 2);
+  assert.equal(resS.count, 3);
+  assert.equal(s.units.length, 3);
+
+  // Clear tank factory interior so it can produce a tank next turn
+  s.units = s.units.filter((u) => !(u.r === 5 && u.c === 5));
 
   // Skip P2, then produce tank (6 AP) -> spawns at (5,5)
   rollDice(s, 1);

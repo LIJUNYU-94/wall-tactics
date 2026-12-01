@@ -21,9 +21,18 @@ import {
   produceSoldiers,
   produceTanks,
   moveUnit,
+  buildWall,
+  destroyWall,
   attackTarget,
   walkAndAct,
 } from './engine.js';
+import { chooseNextAiAction } from './ai.js';
+import {
+  createReplayLog,
+  serializeReplay,
+  parseReplay,
+  buildReplayFrames,
+} from './replay.js';
 import { createTranslator } from './i18n.js';
 import {
   isMuted,
@@ -41,11 +50,19 @@ import {
 } from './sound.js';
 
 const SAVE_KEY = 'wall_tactics_save_v1';
+const REPLAY_LIB_KEY = 'wall_tactics_replay_library_v1';
 
 // ==================== UI STATE ====================
 let state = createInitialState();
 let lang = 'zh';
 let t = createTranslator(lang);
+
+let gameConfig = {
+  mode: 'pvp',          // 'pvp' | 'pve'
+  difficulty: 'tactical', // 'easy' | 'tactical'
+  humanPlayer: 1,       // 1 | 2
+  easyPlan: 'rush',     // 'rush' | 'expand' (rolled per match for Easy AI)
+};
 
 let selectedCell = null;     // { r, c }
 let actionMode = null;       // null | 'move' | 'build' | 'destroy' | 'attack' | 'volley'
@@ -57,6 +74,16 @@ let hitFlashKey = null;
 let toastTimer = null;
 let autoSkipTimer = null;
 let diceCloseTimer = null;
+let aiStepTimer = null;
+
+// Replay recording & playback state
+let currentReplay = createReplayLog({ ...gameConfig });
+let isReplayMode = false;
+let replayFrames = [];
+let replayIndex = 0;
+let replayPlaying = false;
+let replaySpeed = 1; // 1 | 2 | 4
+let replayTimer = null;
 
 // ==================== DOM REFS ====================
 const elBoardTopBar = document.getElementById('board-top-bar');
@@ -83,8 +110,19 @@ const btnRoll = document.getElementById('btn-roll');
 const elTitle = document.getElementById('ui-title');
 const elSubtitle = document.getElementById('ui-subtitle');
 const elTurnPill = document.getElementById('ui-turn-pill');
+const btnExportReplayHeader = document.getElementById('btn-export-replay');
 const btnMute = document.getElementById('btn-mute');
 const btnLang = document.getElementById('btn-lang');
+
+const elReplayBar = document.getElementById('replay-bar');
+const btnRepStart = document.getElementById('btn-rep-start');
+const btnRepPrev = document.getElementById('btn-rep-prev');
+const btnRepPlay = document.getElementById('btn-rep-play');
+const btnRepNext = document.getElementById('btn-rep-next');
+const btnRepSpeed = document.getElementById('btn-rep-speed');
+const elReplaySlider = document.getElementById('replay-slider');
+const elReplayStepText = document.getElementById('replay-step-text');
+const btnRepExit = document.getElementById('btn-rep-exit');
 
 const cardP1 = document.getElementById('card-p1');
 const cardP2 = document.getElementById('card-p2');
@@ -121,6 +159,48 @@ const btnRule = document.getElementById('btn-rule');
 const btnReset = document.getElementById('btn-reset');
 const inputImportFile = document.getElementById('import-file');
 
+const modalMode = document.getElementById('mode-modal');
+const elModeTitle = document.getElementById('ui-mode-title');
+const btnModeLang = document.getElementById('btn-mode-lang');
+const btnChoicePvp = document.getElementById('choice-pvp');
+const btnChoicePve = document.getElementById('choice-pve');
+const elModePvp = document.getElementById('ui-mode-pvp');
+const elModePvpDesc = document.getElementById('ui-mode-pvp-desc');
+const elModePve = document.getElementById('ui-mode-pve');
+const elModePveDesc = document.getElementById('ui-mode-pve-desc');
+const elPveOptions = document.getElementById('pve-options');
+const elModeDiffLabel = document.getElementById('ui-mode-diff-label');
+const btnDiffEasy = document.getElementById('diff-easy');
+const btnDiffTactical = document.getElementById('diff-tactical');
+const elDiffEasy = document.getElementById('ui-diff-easy');
+const elDiffEasyDesc = document.getElementById('ui-diff-easy-desc');
+const elDiffTactical = document.getElementById('ui-diff-tactical');
+const elDiffTacticalDesc = document.getElementById('ui-diff-tactical-desc');
+const elModeSideLabel = document.getElementById('ui-mode-side-label');
+const btnSideBlue = document.getElementById('side-blue');
+const btnSideRed = document.getElementById('side-red');
+const elSideBlue = document.getElementById('ui-side-blue');
+const elSideRed = document.getElementById('ui-side-red');
+const btnStartMatch = document.getElementById('btn-start-match');
+const btnWatchReplay = document.getElementById('btn-watch-replay');
+const inputReplayFile = document.getElementById('replay-file-input');
+
+const modalReplayList = document.getElementById('replay-list-modal');
+const elReplayListTitle = document.getElementById('ui-replay-list-title');
+const btnReplayImport = document.getElementById('btn-replay-import');
+const btnCloseReplayList = document.getElementById('btn-close-replay-list');
+const elReplayMySection = document.getElementById('ui-replay-my-section');
+const elReplayMyItems = document.getElementById('replay-my-items');
+const elReplayTestSection = document.getElementById('ui-replay-test-section');
+const elReplayTestItems = document.getElementById('replay-test-items');
+
+const modalSaveReplay = document.getElementById('save-replay-modal');
+const elSaveReplayTitle = document.getElementById('ui-save-replay-title');
+const elSaveReplayLabel = document.getElementById('ui-save-replay-label');
+const inputSaveReplayName = document.getElementById('save-replay-input');
+const btnCloseSaveReplay = document.getElementById('btn-close-save-replay');
+const btnConfirmSaveReplay = document.getElementById('btn-confirm-save-replay');
+
 const modalRules = document.getElementById('rules-modal');
 const elRulesTitle = document.getElementById('ui-rules-title');
 const elRulesContent = document.getElementById('ui-rules-content');
@@ -129,6 +209,8 @@ const btnCloseRules = document.getElementById('btn-close-rules');
 const modalVictory = document.getElementById('victory-modal');
 const elVictoryTitle = document.getElementById('ui-victory-title');
 const elVictoryDesc = document.getElementById('ui-victory-desc');
+const btnVictoryReplay = document.getElementById('btn-victory-replay');
+const btnVictoryExportReplay = document.getElementById('btn-victory-export-replay');
 const btnPlayAgain = document.getElementById('btn-play-again');
 
 const elToast = document.getElementById('toast');
@@ -238,8 +320,33 @@ function buildUnitTokenHtml(unit, hiddenForAnim = false) {
 }
 
 // ==================== HELPERS ====================
+function getAiPlayer() {
+  if (gameConfig.mode !== 'pve') return null;
+  return gameConfig.humanPlayer === 1 ? 2 : 1;
+}
+
+function isModeModalOpen() {
+  return !modalMode.classList.contains('hidden');
+}
+
+function isAiTurn() {
+  if (isReplayMode) return false;
+  const aiP = getAiPlayer();
+  return Boolean(aiP && state.currentPlayer === aiP && state.phase !== 'GAME_OVER' && !isModeModalOpen());
+}
+
+function recordReplayAction(action) {
+  if (isReplayMode) return;
+  currentReplay.actions.push(action);
+}
+
 function playerName(p) {
-  return p === 1 ? t('player1') : t('player2');
+  const base = p === 1 ? t('player1') : t('player2');
+  if (gameConfig.mode === 'pve' && p === getAiPlayer()) {
+    const tag = gameConfig.difficulty === 'easy' ? t('aiTagEasy') : t('aiTagTactical');
+    return `${base.replace(/\s*\(P[12]\)/, '')} (${tag})`;
+  }
+  return base;
 }
 
 function unitTypeName(type) {
@@ -256,6 +363,11 @@ function showToast(msg) {
 function clearPendingTimers() {
   clearTimeout(autoSkipTimer);
   clearTimeout(diceCloseTimer);
+  clearTimeout(aiStepTimer);
+  clearInterval(replayTimer);
+  aiStepTimer = null;
+  replayTimer = null;
+  replayPlaying = false;
   diceHoldState = null;
 }
 
@@ -389,7 +501,9 @@ function initCoords() {
 function renderBoardTopBar() {
   elBoardTopBar.className = `board-top-bar p${state.currentPlayer}`;
   elTopPlayerDot.className = `player-dot p${state.currentPlayer}`;
-  elTopPlayerLabel.textContent = playerName(state.currentPlayer);
+  elTopPlayerLabel.textContent = isAiTurn()
+    ? `${playerName(state.currentPlayer)} · ${t('aiThinking')}`
+    : playerName(state.currentPlayer);
   elApLabel.textContent = t('ap');
 
   const apCount = state.phase === 'ROLL' ? 0 : state.ap;
@@ -404,7 +518,7 @@ function renderBoardTopBar() {
 }
 
 function renderDiceOverlay() {
-  if (state.phase === 'GAME_OVER') {
+  if (state.phase === 'GAME_OVER' || isReplayMode) {
     elDiceOverlay.classList.add('hidden');
     return;
   }
@@ -440,11 +554,11 @@ function renderDiceOverlay() {
       elDicePromptText.textContent = t('rollResult', { roll: diceHoldState.roll });
     }
   } else {
-    btnRoll.disabled = false;
+    btnRoll.disabled = isAiTurn();
     elDiceBox.classList.remove('rolling', 'landed');
     elDiceBox.innerHTML = getDiceSvg(null);
     elDicePromptText.className = 'dice-prompt-text';
-    elDicePromptText.textContent = t('dicePrompt');
+    elDicePromptText.textContent = isAiTurn() ? t('aiThinking') : t('dicePrompt');
   }
 }
 
@@ -579,7 +693,14 @@ function renderBoard() {
 
 function renderSidebar() {
   elTitle.textContent = t('appTitle');
-  elSubtitle.textContent = t('appSubtitle');
+  if (isReplayMode) {
+    elSubtitle.textContent = currentReplay.meta?.title || t('replayModeSub');
+  } else if (gameConfig.mode === 'pve') {
+    elSubtitle.textContent =
+      gameConfig.difficulty === 'easy' ? t('appSubtitlePveEasy') : t('appSubtitlePveTactical');
+  } else {
+    elSubtitle.textContent = t('appSubtitle');
+  }
   elTurnPill.textContent = t('turn', { n: state.turn });
   btnMute.textContent = isMuted() ? '🔇' : '🔊';
   btnLang.textContent = t('langSwitch');
@@ -588,8 +709,8 @@ function renderSidebar() {
   const s1 = getPlayerSummary(state, 1);
   const s2 = getPlayerSummary(state, 2);
 
-  p1Name.textContent = t('player1');
-  p2Name.textContent = t('player2');
+  p1Name.textContent = playerName(1);
+  p2Name.textContent = playerName(2);
   p1HqHp.textContent = `HP ${s1.hqHp}/${s1.hqMaxHp}`;
   p2HqHp.textContent = `HP ${s2.hqHp}/${s2.hqMaxHp}`;
   p1HqBar.style.width = `${(s1.hqHp / s1.hqMaxHp) * 100}%`;
@@ -617,10 +738,10 @@ function renderSidebar() {
 
   elProdSoldierLabel.textContent = t('produceSoldier');
   elProdTankLabel.textContent = t('produceTank');
-  elProdSoldierBadge.textContent = String(curSummary.barracksReady);
+  elProdSoldierBadge.textContent = String(curSummary.barracksReady + curSummary.factoriesReady);
   elProdTankBadge.textContent = String(curSummary.factoriesReady);
-  btnProdSoldier.disabled = !canProduceSoldiers(state) || isMovingAnim || Boolean(diceHoldState);
-  btnProdTank.disabled = !canProduceTanks(state) || isMovingAnim || Boolean(diceHoldState);
+  btnProdSoldier.disabled = !canProduceSoldiers(state) || isMovingAnim || Boolean(diceHoldState) || isAiTurn() || isReplayMode;
+  btnProdTank.disabled = !canProduceTanks(state) || isMovingAnim || Boolean(diceHoldState) || isAiTurn() || isReplayMode;
 
   // Selection details & actions
   renderSelectionPanel();
@@ -654,8 +775,59 @@ function renderSidebar() {
   btnCloseRules.textContent = t('rulesClose');
   elRulesContent.innerHTML = t('rulesHtml');
 
-  // Victory modal
-  if (state.phase === 'GAME_OVER' && state.winner) {
+  // Mode Select Modal text & active states
+  elModeTitle.textContent = t('modeTitle');
+  btnModeLang.textContent = t('langSwitch');
+  elModePvp.textContent = t('modePvp');
+  elModePvpDesc.textContent = t('modePvpDesc');
+  elModePve.textContent = t('modePve');
+  elModePveDesc.textContent = t('modePveDesc');
+  elModeDiffLabel.textContent = t('modeDifficulty');
+  elDiffEasy.textContent = t('diffEasy');
+  elDiffEasyDesc.textContent = t('diffEasyDesc');
+  elDiffTactical.textContent = t('diffTactical');
+  elDiffTacticalDesc.textContent = t('diffTacticalDesc');
+  elModeSideLabel.textContent = t('modeSide');
+  elSideBlue.textContent = t('sideBlue');
+  elSideRed.textContent = t('sideRed');
+  btnStartMatch.textContent = t('btnStartMatch');
+  btnWatchReplay.textContent = t('btnWatchReplay');
+  btnRepExit.textContent = t('replayExit');
+  btnVictoryReplay.textContent = t('btnReplayMatch');
+  btnVictoryExportReplay.textContent = t('btnExportReplay');
+  elReplayListTitle.textContent = t('replayListTitle');
+  btnReplayImport.textContent = t('replayBtnImport');
+  btnCloseReplayList.textContent = t('rulesClose');
+  elReplayMySection.textContent = t('replayMySection');
+  elReplayTestSection.textContent = t('replayTestSection');
+  elSaveReplayTitle.textContent = t('replaySaveTitle');
+  elSaveReplayLabel.textContent = t('replaySaveLabel');
+  btnCloseSaveReplay.textContent = t('rulesClose');
+  btnConfirmSaveReplay.textContent = t('replaySaveConfirm');
+
+  // Replay Control Bar
+  if (isReplayMode) {
+    elReplayBar.classList.remove('hidden');
+    const maxIdx = Math.max(0, replayFrames.length - 1);
+    elReplaySlider.max = String(maxIdx);
+    elReplaySlider.value = String(replayIndex);
+    elReplayStepText.textContent = `${replayIndex} / ${maxIdx}`;
+    btnRepPlay.textContent = replayPlaying ? '⏸' : '▶';
+    btnRepSpeed.textContent = `${replaySpeed}x`;
+  } else {
+    elReplayBar.classList.add('hidden');
+  }
+
+  btnChoicePvp.classList.toggle('active', gameConfig.mode === 'pvp');
+  btnChoicePve.classList.toggle('active', gameConfig.mode === 'pve');
+  elPveOptions.classList.toggle('hidden', gameConfig.mode !== 'pve');
+  btnDiffEasy.classList.toggle('active', gameConfig.difficulty === 'easy');
+  btnDiffTactical.classList.toggle('active', gameConfig.difficulty === 'tactical');
+  btnSideBlue.classList.toggle('active', gameConfig.humanPlayer === 1);
+  btnSideRed.classList.toggle('active', gameConfig.humanPlayer === 2);
+
+  // Victory modal (never show on top of Mode Select screen or Replay Mode)
+  if (state.phase === 'GAME_OVER' && state.winner && !isModeModalOpen() && !isReplayMode) {
     elVictoryTitle.textContent = t('victoryTitle', { player: playerName(state.winner) });
     elVictoryDesc.textContent =
       state.winReason === 'eliminated' ? t('victoryDescEliminated') : t('victoryDesc');
@@ -790,6 +962,93 @@ function renderAll() {
   renderBoard();
   renderSidebar();
   renderDiceOverlay();
+  scheduleAiTurnIfNeeded();
+}
+
+// ==================== AI TURN RUNNER ====================
+function scheduleAiTurnIfNeeded() {
+  if (!isAiTurn()) return;
+  if (isRollingAnim || isMovingAnim || diceHoldState || aiStepTimer) return;
+
+  if (state.phase === 'ROLL') {
+    aiStepTimer = setTimeout(() => {
+      aiStepTimer = null;
+      if (!isAiTurn() || state.phase !== 'ROLL') return;
+      handleRollDice(true);
+    }, 520);
+    return;
+  }
+
+  if (state.phase === 'ACTION') {
+    aiStepTimer = setTimeout(() => {
+      aiStepTimer = null;
+      if (!isAiTurn() || state.phase !== 'ACTION') return;
+      executeOneAiAction();
+    }, 420);
+  }
+}
+
+function executeOneAiAction() {
+  const aiPlayer = getAiPlayer();
+  const prevPlayer = state.currentPlayer;
+  const action = chooseNextAiAction(state, aiPlayer, gameConfig);
+
+  if (!action) {
+    renderAll();
+    return;
+  }
+
+  if (action.type === 'produce_soldier') {
+    const res = produceSoldiers(state);
+    if (res.ok) {
+      recordReplayAction({ type: 'produce_soldier' });
+      playSoldierProduce();
+      if (state.currentPlayer !== prevPlayer) setTimeout(playTurnSwitch, 200);
+      renderAll();
+    }
+    return;
+  }
+
+  if (action.type === 'produce_tank') {
+    const res = produceTanks(state);
+    if (res.ok) {
+      recordReplayAction({ type: 'produce_tank' });
+      playTankProduce();
+      if (state.currentPlayer !== prevPlayer) setTimeout(playTurnSwitch, 240);
+      renderAll();
+    }
+    return;
+  }
+
+  const unit = getUnitById(state, action.unitId);
+  if (!unit) {
+    renderAll();
+    return;
+  }
+  const unitSnapshot = { ...unit };
+  let res = { ok: false };
+  let sfxKind = action.type;
+
+  if (action.type === 'move') {
+    res = moveUnit(state, action.unitId, action.r, action.c);
+  } else if (action.type === 'build') {
+    res = buildWall(state, action.unitId, action.r, action.c);
+  } else if (action.type === 'destroy') {
+    res = destroyWall(state, action.unitId, action.r, action.c);
+  } else if (action.type === 'attack') {
+    res = attackTarget(state, action.unitId, action.r, action.c, action.isVolley);
+  } else if (action.type === 'walk_and_act') {
+    res = walkAndAct(state, action.unitId, action.action, action.r, action.c, action.isVolley);
+    sfxKind = action.action;
+  }
+
+  if (!res.ok) {
+    renderAll();
+    return;
+  }
+  recordReplayAction({ ...action });
+
+  finalizeActionWithAnimation(unitSnapshot, action.unitId, false, sfxKind, res, prevPlayer, action.r, action.c);
 }
 
 // ==================== SFX DISPATCH ====================
@@ -843,7 +1102,7 @@ function finalizeActionWithAnimation(unitSnapshot, unitId, keepStickyMode, actio
 }
 
 function onCellClick(r, c) {
-  if (state.phase === 'GAME_OVER' || isMovingAnim || isRollingAnim || diceHoldState) return;
+  if (state.phase === 'GAME_OVER' || isMovingAnim || isRollingAnim || diceHoldState || isAiTurn() || isReplayMode) return;
 
   const selectedUnit = getSelectedUnit();
   const isOwnActiveUnit =
@@ -894,19 +1153,24 @@ function onCellClick(r, c) {
     if (modeUsed === 'move') {
       res = moveUnit(state, unitId, r, c);
       errKey = 'errImpossibleMove';
+      if (res.ok) recordReplayAction({ type: 'move', unitId, r, c });
     } else if (modeUsed === 'build') {
       res = walkAndAct(state, unitId, 'build', r, c, false);
       errKey = 'errImpossibleBuild';
+      if (res.ok) recordReplayAction({ type: 'walk_and_act', unitId, action: 'build', r, c, isVolley: false });
     } else if (modeUsed === 'destroy') {
       res = walkAndAct(state, unitId, 'destroy', r, c, false);
       errKey = 'errImpossibleDestroy';
+      if (res.ok) recordReplayAction({ type: 'walk_and_act', unitId, action: 'destroy', r, c, isVolley: false });
     } else if (modeUsed === 'attack') {
       res = walkAndAct(state, unitId, 'attack', r, c, false);
       errKey = 'errImpossibleAttack';
+      if (res.ok) recordReplayAction({ type: 'walk_and_act', unitId, action: 'attack', r, c, isVolley: false });
     } else if (modeUsed === 'volley') {
       const attackers = getVolleyAttackers(state, selectedUnit.type, r, c, selectedUnit.owner);
       if (attackers.length >= 2) {
         res = attackTarget(state, unitId, r, c, true);
+        if (res.ok) recordReplayAction({ type: 'attack', unitId, r, c, isVolley: true });
       }
       errKey = 'errImpossibleVolley';
     }
@@ -938,6 +1202,7 @@ function onCellClick(r, c) {
       showToast(t('errImpossibleAttack'));
       return;
     }
+    recordReplayAction({ type: 'walk_and_act', unitId, action: 'attack', r, c, isVolley: false });
     finalizeActionWithAnimation(unitSnapshot, unitId, false, 'attack', res, prevPlayer, r, c);
     return;
   }
@@ -948,6 +1213,7 @@ function onCellClick(r, c) {
       showToast(t('errImpossibleDestroy'));
       return;
     }
+    recordReplayAction({ type: 'walk_and_act', unitId, action: 'destroy', r, c, isVolley: false });
     finalizeActionWithAnimation(unitSnapshot, unitId, false, 'destroy', res, prevPlayer, r, c);
     return;
   }
@@ -957,11 +1223,13 @@ function onCellClick(r, c) {
     showToast(t('errImpossibleMove'));
     return;
   }
+  recordReplayAction({ type: 'move', unitId, r, c });
   finalizeActionWithAnimation(unitSnapshot, unitId, false, 'move', res, prevPlayer, r, c);
 }
 
-function handleRollDice() {
+function handleRollDice(fromAi = false) {
   if (state.phase !== 'ROLL' || isRollingAnim || diceHoldState) return;
+  if (!fromAi && isAiTurn()) return;
   isRollingAnim = true;
   actionMode = null;
   elDiceBox.classList.remove('landed');
@@ -981,13 +1249,14 @@ function handleRollDice() {
       elDiceBox.classList.add('landed');
 
       const res = rollDice(state);
+      recordReplayAction({ type: 'roll', roll: res.roll });
       diceHoldState = { roll: res.roll, skipped: res.skipped };
       renderAll();
 
       if (res.skipped) {
-        // Automatically advance to opponent's turn after showing result briefly
         autoSkipTimer = setTimeout(() => {
           confirmSkipTurn(state);
+          recordReplayAction({ type: 'skip' });
           diceHoldState = null;
           selectedCell = null;
           actionMode = null;
@@ -1005,13 +1274,295 @@ function handleRollDice() {
   }, 55);
 }
 
-btnRoll.addEventListener('click', handleRollDice);
+btnRoll.addEventListener('click', () => handleRollDice(false));
+
+function startNewMatch() {
+  clearPendingTimers();
+  isReplayMode = false;
+  replayFrames = [];
+  replayIndex = 0;
+  if (gameConfig.mode === 'pve' && gameConfig.difficulty === 'easy') {
+    gameConfig.easyPlan = Math.random() < 0.5 ? 'rush' : 'expand';
+  }
+  state = createInitialState();
+  state.meta = { ...gameConfig };
+  currentReplay = createReplayLog({ ...gameConfig });
+  selectedCell = null;
+  actionMode = null;
+  modalMode.classList.add('hidden');
+  renderAll();
+}
+
+function loadReplayLibrary() {
+  try {
+    const raw = localStorage.getItem(REPLAY_LIB_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveReplayLibrary(list) {
+  localStorage.setItem(REPLAY_LIB_KEY, JSON.stringify(list));
+}
+
+function buildDefaultReplayName() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = `${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const modeTxt = gameConfig.mode === 'pve'
+    ? (gameConfig.difficulty === 'easy' ? t('diffEasy') : t('diffTactical'))
+    : t('modePvp');
+  return `${modeTxt} · ${t('turn', { n: state.turn })} (${stamp})`;
+}
+
+function openSaveReplayModal() {
+  if (!currentReplay || currentReplay.actions.length === 0) {
+    showToast(t('replayEmpty'));
+    return;
+  }
+  inputSaveReplayName.value = buildDefaultReplayName();
+  modalSaveReplay.classList.remove('hidden');
+  setTimeout(() => {
+    inputSaveReplayName.focus();
+    inputSaveReplayName.select();
+  }, 30);
+}
+
+function confirmSaveCurrentReplay() {
+  const name = inputSaveReplayName.value.trim() || buildDefaultReplayName();
+  const replayCopy = JSON.parse(JSON.stringify(currentReplay));
+  replayCopy.meta = { ...(replayCopy.meta || {}), title: name };
+
+  const lib = loadReplayLibrary();
+  lib.unshift({
+    id: `rep_${Date.now()}`,
+    name,
+    turns: state.turn,
+    steps: replayCopy.actions.length,
+    savedAt: new Date().toLocaleString(),
+    replay: replayCopy,
+  });
+  saveReplayLibrary(lib);
+  modalSaveReplay.classList.add('hidden');
+  showToast(t('replayExported'));
+}
+
+function downloadReplayFile(replayObj, filenameBase) {
+  const blob = new Blob([serializeReplay(replayObj)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${filenameBase || 'wall-tactics'}.replay.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function openReplayListModal() {
+  renderSidebar();
+  renderMyReplayItems();
+  modalReplayList.classList.remove('hidden');
+
+  // Also load built-in 10 benchmark replays if served locally
+  elReplayTestSection.classList.add('hidden');
+  elReplayTestItems.innerHTML = '';
+  try {
+    const resp = await fetch('./test-reports/replays/index.json', { cache: 'no-store' });
+    if (resp.ok) {
+      const items = await resp.json();
+      if (Array.isArray(items) && items.length > 0) {
+        elReplayTestSection.classList.remove('hidden');
+        elReplayTestItems.innerHTML = '';
+        for (const item of items) {
+          const row = document.createElement('div');
+          row.className = 'replay-row';
+          row.innerHTML = `
+            <div class="replay-row-info">
+              <div class="replay-row-name">${item.title}</div>
+              <div class="replay-row-meta">${item.subtitle}</div>
+            </div>
+            <div class="replay-row-actions">
+              <button class="btn btn-primary btn-sm" type="button">▶ ${t('replayBtnPlay')}</button>
+            </div>
+          `;
+          row.querySelector('button').addEventListener('click', async () => {
+            try {
+              const r = await fetch(`./test-reports/replays/${item.file}`, { cache: 'no-store' });
+              const parsed = parseReplay(await r.text());
+              modalReplayList.classList.add('hidden');
+              enterReplayMode(parsed);
+            } catch {
+              showToast(t('replayInvalid'));
+            }
+          });
+          elReplayTestItems.appendChild(row);
+        }
+      }
+    }
+  } catch {
+    // Offline file:// mode without local test-reports is completely fine
+  }
+}
+
+function renderMyReplayItems() {
+  const lib = loadReplayLibrary();
+  elReplayMyItems.innerHTML = '';
+  if (lib.length === 0) {
+    elReplayMyItems.innerHTML = `<div class="replay-empty-msg">${t('replayNoSaved')}</div>`;
+    return;
+  }
+  for (const entry of lib) {
+    const row = document.createElement('div');
+    row.className = 'replay-row';
+    row.innerHTML = `
+      <div class="replay-row-info">
+        <div class="replay-row-name"></div>
+        <div class="replay-row-meta">${t('turn', { n: entry.turns || '?' })} · ${entry.steps || 0} steps · ${entry.savedAt || ''}</div>
+      </div>
+      <div class="replay-row-actions">
+        <button class="btn btn-primary btn-sm btn-play-rep" type="button">▶ ${t('replayBtnPlay')}</button>
+        <button class="btn btn-ghost btn-sm btn-dl-rep" type="button" title="Export JSON">⬇</button>
+        <button class="btn btn-danger-ghost btn-sm btn-del-rep" type="button" title="Delete">🗑</button>
+      </div>
+    `;
+    row.querySelector('.replay-row-name').textContent = entry.name;
+    row.querySelector('.btn-play-rep').addEventListener('click', () => {
+      modalReplayList.classList.add('hidden');
+      enterReplayMode(entry.replay);
+    });
+    row.querySelector('.btn-dl-rep').addEventListener('click', () => {
+      downloadReplayFile(entry.replay, entry.name.replace(/[^\w\u4e00-\u9fa5\u3040-\u30ff-]+/g, '_'));
+    });
+    row.querySelector('.btn-del-rep').addEventListener('click', () => {
+      if (!window.confirm(t('replayDeleteConfirm'))) return;
+      const updated = loadReplayLibrary().filter((x) => x.id !== entry.id);
+      saveReplayLibrary(updated);
+      renderMyReplayItems();
+    });
+    elReplayMyItems.appendChild(row);
+  }
+}
+
+function enterReplayMode(replayObj) {
+  clearPendingTimers();
+  const frames = buildReplayFrames(replayObj);
+  if (frames.length === 0) {
+    showToast(t('replayInvalid'));
+    return;
+  }
+  currentReplay = replayObj;
+  if (replayObj.meta && (replayObj.meta.mode === 'pvp' || replayObj.meta.mode === 'pve')) {
+    gameConfig = { ...gameConfig, ...replayObj.meta };
+  }
+  isReplayMode = true;
+  replayFrames = frames;
+  replayIndex = 0;
+  replayPlaying = true;
+  state = replayFrames[0].state;
+  selectedCell = null;
+  actionMode = null;
+  modalMode.classList.add('hidden');
+  modalVictory.classList.add('hidden');
+  renderAll();
+  startReplayInterval();
+}
+
+function setReplayFrame(idx) {
+  const maxIdx = replayFrames.length - 1;
+  replayIndex = Math.max(0, Math.min(maxIdx, idx));
+  state = replayFrames[replayIndex].state;
+  renderAll();
+  if (replayIndex >= maxIdx && replayPlaying) {
+    stopReplayInterval();
+    renderSidebar();
+  }
+}
+
+function startReplayInterval() {
+  clearInterval(replayTimer);
+  replayPlaying = true;
+  const delayMs = Math.max(120, Math.round(620 / replaySpeed));
+  replayTimer = setInterval(() => {
+    if (!isReplayMode) {
+      stopReplayInterval();
+      return;
+    }
+    if (replayIndex >= replayFrames.length - 1) {
+      stopReplayInterval();
+      renderSidebar();
+      return;
+    }
+    setReplayFrame(replayIndex + 1);
+  }, delayMs);
+}
+
+function stopReplayInterval() {
+  clearInterval(replayTimer);
+  replayTimer = null;
+  replayPlaying = false;
+}
+
+function exitReplayMode() {
+  stopReplayInterval();
+  isReplayMode = false;
+  replayFrames = [];
+  replayIndex = 0;
+  openModeModal();
+}
+
+function openModeModal() {
+  clearPendingTimers();
+  isReplayMode = false;
+  modalMode.classList.remove('hidden');
+  renderSidebar();
+}
+
+btnChoicePvp.addEventListener('click', () => {
+  gameConfig.mode = 'pvp';
+  renderSidebar();
+});
+
+btnChoicePve.addEventListener('click', () => {
+  gameConfig.mode = 'pve';
+  renderSidebar();
+});
+
+btnDiffEasy.addEventListener('click', () => {
+  gameConfig.difficulty = 'easy';
+  renderSidebar();
+});
+
+btnDiffTactical.addEventListener('click', () => {
+  gameConfig.difficulty = 'tactical';
+  renderSidebar();
+});
+
+btnSideBlue.addEventListener('click', () => {
+  gameConfig.humanPlayer = 1;
+  renderSidebar();
+});
+
+btnSideRed.addEventListener('click', () => {
+  gameConfig.humanPlayer = 2;
+  renderSidebar();
+});
+
+btnStartMatch.addEventListener('click', startNewMatch);
+
+btnModeLang.addEventListener('click', () => {
+  lang = lang === 'zh' ? 'ja' : 'zh';
+  t = createTranslator(lang);
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'ja';
+  renderAll();
+});
 
 btnProdSoldier.addEventListener('click', () => {
-  if (isMovingAnim || diceHoldState) return;
+  if (isMovingAnim || diceHoldState || isReplayMode) return;
   const prevPlayer = state.currentPlayer;
   const res = produceSoldiers(state);
   if (res.ok) {
+    recordReplayAction({ type: 'produce_soldier' });
     playSoldierProduce();
     actionMode = null;
     if (state.phase === 'ROLL') selectedCell = null;
@@ -1023,10 +1574,11 @@ btnProdSoldier.addEventListener('click', () => {
 });
 
 btnProdTank.addEventListener('click', () => {
-  if (isMovingAnim || diceHoldState) return;
+  if (isMovingAnim || diceHoldState || isReplayMode) return;
   const prevPlayer = state.currentPlayer;
   const res = produceTanks(state);
   if (res.ok) {
+    recordReplayAction({ type: 'produce_tank' });
     playTankProduce();
     actionMode = null;
     if (state.phase === 'ROLL') selectedCell = null;
@@ -1036,6 +1588,83 @@ btnProdTank.addEventListener('click', () => {
     renderAll();
   }
 });
+
+// Replay UI event listeners
+btnExportReplayHeader.addEventListener('click', openSaveReplayModal);
+btnVictoryExportReplay.addEventListener('click', openSaveReplayModal);
+btnVictoryReplay.addEventListener('click', () => enterReplayMode(currentReplay));
+
+btnWatchReplay.addEventListener('click', openReplayListModal);
+btnCloseReplayList.addEventListener('click', () => modalReplayList.classList.add('hidden'));
+modalReplayList.addEventListener('click', (e) => {
+  if (e.target === modalReplayList) modalReplayList.classList.add('hidden');
+});
+
+btnReplayImport.addEventListener('click', () => inputReplayFile.click());
+inputReplayFile.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = parseReplay(String(reader.result));
+      modalReplayList.classList.add('hidden');
+      enterReplayMode(parsed);
+    } catch {
+      showToast(t('replayInvalid'));
+    }
+  };
+  reader.readAsText(file);
+  inputReplayFile.value = '';
+});
+
+btnCloseSaveReplay.addEventListener('click', () => modalSaveReplay.classList.add('hidden'));
+modalSaveReplay.addEventListener('click', (e) => {
+  if (e.target === modalSaveReplay) modalSaveReplay.classList.add('hidden');
+});
+btnConfirmSaveReplay.addEventListener('click', confirmSaveCurrentReplay);
+inputSaveReplayName.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') confirmSaveCurrentReplay();
+});
+
+btnRepStart.addEventListener('click', () => {
+  stopReplayInterval();
+  setReplayFrame(0);
+});
+
+btnRepPrev.addEventListener('click', () => {
+  stopReplayInterval();
+  setReplayFrame(replayIndex - 1);
+});
+
+btnRepNext.addEventListener('click', () => {
+  stopReplayInterval();
+  setReplayFrame(replayIndex + 1);
+});
+
+btnRepPlay.addEventListener('click', () => {
+  if (replayPlaying) {
+    stopReplayInterval();
+    renderSidebar();
+  } else {
+    if (replayIndex >= replayFrames.length - 1) setReplayFrame(0);
+    startReplayInterval();
+    renderSidebar();
+  }
+});
+
+btnRepSpeed.addEventListener('click', () => {
+  replaySpeed = replaySpeed === 1 ? 2 : replaySpeed === 2 ? 4 : 1;
+  if (replayPlaying) startReplayInterval();
+  renderSidebar();
+});
+
+elReplaySlider.addEventListener('input', (e) => {
+  stopReplayInterval();
+  setReplayFrame(Number(e.target.value));
+});
+
+btnRepExit.addEventListener('click', exitReplayMode);
 
 btnMute.addEventListener('click', () => {
   toggleMute();
@@ -1050,6 +1679,7 @@ btnLang.addEventListener('click', () => {
 });
 
 btnSave.addEventListener('click', () => {
+  state.meta = { ...gameConfig };
   localStorage.setItem(SAVE_KEY, serializeState(state));
   showToast(t('saveSuccess'));
 });
@@ -1063,6 +1693,10 @@ btnLoad.addEventListener('click', () => {
   try {
     clearPendingTimers();
     state = deserializeState(raw);
+    if (state.meta && (state.meta.mode === 'pvp' || state.meta.mode === 'pve')) {
+      gameConfig = { ...gameConfig, ...state.meta };
+    }
+    modalMode.classList.add('hidden');
     selectedCell = null;
     actionMode = null;
     renderAll();
@@ -1073,6 +1707,7 @@ btnLoad.addEventListener('click', () => {
 });
 
 btnExport.addEventListener('click', () => {
+  state.meta = { ...gameConfig };
   const blob = new Blob([serializeState(state)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1092,6 +1727,10 @@ inputImportFile.addEventListener('change', (e) => {
     try {
       clearPendingTimers();
       state = deserializeState(String(reader.result));
+      if (state.meta && (state.meta.mode === 'pvp' || state.meta.mode === 'pve')) {
+        gameConfig = { ...gameConfig, ...state.meta };
+      }
+      modalMode.classList.add('hidden');
       selectedCell = null;
       actionMode = null;
       renderAll();
@@ -1112,20 +1751,13 @@ modalRules.addEventListener('click', (e) => {
 
 btnReset.addEventListener('click', () => {
   if (window.confirm(t('confirmReset'))) {
-    clearPendingTimers();
-    state = createInitialState();
-    selectedCell = null;
-    actionMode = null;
-    renderAll();
+    openModeModal();
   }
 });
 
 btnPlayAgain.addEventListener('click', () => {
-  clearPendingTimers();
-  state = createInitialState();
-  selectedCell = null;
-  actionMode = null;
-  renderAll();
+  modalVictory.classList.add('hidden');
+  openModeModal();
 });
 
 window.addEventListener('keydown', (e) => {

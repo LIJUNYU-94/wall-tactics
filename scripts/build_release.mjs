@@ -43,6 +43,8 @@ const cssRaw = fs.readFileSync(path.join(projectRoot, 'style.css'), 'utf8');
 const i18nRaw = fs.readFileSync(path.join(projectRoot, 'src/i18n.js'), 'utf8');
 const soundRaw = fs.readFileSync(path.join(projectRoot, 'src/sound.js'), 'utf8');
 const engineRaw = fs.readFileSync(path.join(projectRoot, 'src/engine.js'), 'utf8');
+const replayRaw = fs.readFileSync(path.join(projectRoot, 'src/replay.js'), 'utf8');
+const aiRaw = fs.readFileSync(path.join(projectRoot, 'src/ai.js'), 'utf8');
 const mainRaw = fs.readFileSync(path.join(projectRoot, 'src/main.js'), 'utf8');
 
 const bundledJs = [
@@ -54,6 +56,10 @@ const bundledJs = [
   stripModuleSyntax(soundRaw),
   '  // ===== engine.js =====',
   stripModuleSyntax(engineRaw),
+  '  // ===== replay.js =====',
+  stripModuleSyntax(replayRaw),
+  '  // ===== ai.js =====',
+  stripModuleSyntax(aiRaw),
   '  // ===== main.js =====',
   stripModuleSyntax(mainRaw),
   '})();',

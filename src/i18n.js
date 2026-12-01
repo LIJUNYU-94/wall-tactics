@@ -4,9 +4,47 @@ export const TRANSLATIONS = {
   zh: {
     appTitle: 'WALL TACTICS',
     appSubtitle: '围墙战棋 · 本地双人热座版',
+    appSubtitlePveEasy: '围墙战棋 · 人机对战（简单 AI）',
+    appSubtitlePveTactical: '围墙战棋 · 人机对战（战术 AI）',
     langSwitch: '日本語',
     player1: '蓝方 (P1)',
     player2: '红方 (P2)',
+    aiTagEasy: 'AI·简单',
+    aiTagTactical: 'AI·战术',
+    aiThinking: 'AI 思考中...',
+    modeTitle: '选择对战模式',
+    modePvp: '本地双人热座',
+    modePvpDesc: '两人同屏轮流掷骰对战',
+    modePve: '人机对战 (vs AI)',
+    modePveDesc: '单人挑战电脑战术 AI',
+    modeDifficulty: 'AI 难度',
+    diffEasy: '简单 AI',
+    diffEasyDesc: '随机速攻或扩张路线',
+    diffTactical: '战术 AI',
+    diffTacticalDesc: '洞察动向 · 抢据点 · 老本营改战车厂',
+    modeSide: '你的阵营',
+    sideBlue: '蓝方（先手）',
+    sideRed: '红方（后手）',
+    btnStartMatch: '开始对战',
+    btnWatchReplay: '🎬 观看录像',
+    btnReplayMatch: '▶ 回放本局',
+    btnExportReplay: '储存录像',
+    replayModeSub: '录像回放模式',
+    replayExit: '退出回放',
+    replayExported: '已储存到录像列表！',
+    replayInvalid: '录像文件格式无效。',
+    replayEmpty: '当前对局还没有操作记录。',
+    replayListTitle: '录像列表',
+    replayMySection: '我的储存录像',
+    replayTestSection: 'AI 实测录像',
+    replayNoSaved: '暂无已储存的录像，对局中或结束后点击「储存录像」即可保存。',
+    replayBtnPlay: '播放',
+    replayBtnImport: '导入外部录像',
+    replaySaveTitle: '储存录像',
+    replaySaveLabel: '录像名称（可自定义或使用默认名称）',
+    replaySaveConfirm: '确认储存',
+    replayDeleteConfirm: '确定删除这条录像吗？',
+    btnMode: '模式',
     turn: '第 {n} 回合',
     currentTurn: '当前回合',
     ap: '行动点',
@@ -124,7 +162,7 @@ export const TRANSLATIONS = {
       <h3>3. 围墙建筑与生产（仅限大本营与中立据点）</h3>
       <ul>
         <li><strong>兵营</strong>：用 8 个己方墙围住据点（3×3 外圈，中间空 1 格），消耗 <strong>4 AP</strong> 生产士兵。</li>
-        <li><strong>战车厂</strong>：用 10 个己方墙围住据点及相邻 1 格（中间空 2 格且均为空），消耗 <strong>6 AP</strong> 生产坦克（产出在据点格）。</li>
+        <li><strong>战车厂</strong>：用 10 个己方墙围住据点及相邻 1 格（中间空 2 格且均为空），既可花 <strong>6 AP</strong> 生产坦克，也可花 <strong>4 AP</strong> 生产士兵（产出在据点格）。</li>
         <li><strong>开门出兵</strong>：造出的单位被墙围住，必须拆墙开门走出，再补齐围墙才能再次生产。</li>
         <li><strong>批量生产</strong>：拥有多个空闲封闭兵营（或战车厂）时，花<strong>一次</strong>点数即可同时在所有对应设施各产 1 个。</li>
       </ul>
@@ -147,9 +185,47 @@ export const TRANSLATIONS = {
   ja: {
     appTitle: 'WALL TACTICS',
     appSubtitle: 'ウォールタクティクス · ローカル2人対戦',
+    appSubtitlePveEasy: 'ウォールタクティクス · AI対戦（イージー）',
+    appSubtitlePveTactical: 'ウォールタクティクス · AI対戦（戦術AI）',
     langSwitch: '中文',
     player1: 'ブルー (P1)',
     player2: 'レッド (P2)',
+    aiTagEasy: 'AI·初級',
+    aiTagTactical: 'AI·戦術',
+    aiThinking: 'AI 思考中...',
+    modeTitle: 'ゲームモード選択',
+    modePvp: 'ローカル2人対戦',
+    modePvpDesc: '1台の画面で交互にプレイ',
+    modePve: 'AI対戦 (vs CPU)',
+    modePveDesc: 'コンピューターAIと1人対戦',
+    modeDifficulty: 'AI 難易度',
+    diffEasy: '初級 AI',
+    diffEasyDesc: '速攻または拡張をランダム選択',
+    diffTactical: '戦術 AI',
+    diffTacticalDesc: '動向予測・拠点争奪・本拠地戦車工場化',
+    modeSide: 'プレイヤー陣営',
+    sideBlue: 'ブルー（先攻）',
+    sideRed: 'レッド（後攻）',
+    btnStartMatch: 'ゲーム開始',
+    btnWatchReplay: '🎬 リプレイを見る',
+    btnReplayMatch: '▶ この対戦をリプレイ',
+    btnExportReplay: 'リプレイ保存',
+    replayModeSub: 'リプレイ再生モード',
+    replayExit: '再生終了',
+    replayExported: 'リプレイ一覧に保存しました！',
+    replayInvalid: 'リプレイファイルの形式が正しくありません。',
+    replayEmpty: 'まだ記録された操作がありません。',
+    replayListTitle: 'リプレイ一覧',
+    replayMySection: '保存済みリプレイ',
+    replayTestSection: 'AI テスト対戦リプレイ',
+    replayNoSaved: '保存済みのリプレイはありません。対戦中または終了後に保存できます。',
+    replayBtnPlay: '再生',
+    replayBtnImport: '外部ファイルを読み込む',
+    replaySaveTitle: 'リプレイを保存',
+    replaySaveLabel: 'リプレイ名（変更可・デフォルト名あり）',
+    replaySaveConfirm: '保存する',
+    replayDeleteConfirm: 'このリプレイを削除しますか？',
+    btnMode: 'モード',
     turn: 'ターン {n}',
     currentTurn: '現在の手番',
     ap: '行動力',
@@ -267,7 +343,7 @@ export const TRANSLATIONS = {
       <h3>3. 壁による施設建設と生産（本拠地・中立拠点のみ）</h3>
       <ul>
         <li><strong>兵営</strong>：拠点を8枚の自軍の壁で囲む（3×3外周・中央1マス空き）→ <strong>4 AP</strong>で兵士を生産。</li>
-        <li><strong>戦車工場</strong>：拠点と隣接1マスを10枚の自軍の壁で囲む（内部2マスとも空き）→ <strong>6 AP</strong>で戦車を生産（拠点マスに出現）。</li>
+        <li><strong>戦車工場</strong>：拠点と隣接1マスを10枚の自軍の壁で囲む（内部2マスとも空き）→ <strong>6 AP</strong>で戦車、または<strong>4 AP</strong>で兵士を生産できます（拠点マスに出現）。</li>
         <li><strong>壁を開けて出撃</strong>：生産されたユニットは壁を壊して外に出し、再び壁を閉じてから次の生産を行います。</li>
         <li><strong>同時生産</strong>：稼働可能な兵営（または戦車工場）が複数ある場合、<strong>1回分のAP</strong>で全て同時に生産されます。</li>
       </ul>
